@@ -38,74 +38,78 @@ let handler = async (m, { conn, text, command }) => {
   let mime = (q.msg || q).mimetype || ''
 
   if (!/image/.test(mime) &&!link) {
-    return conn.sendMessage(m.chat, { text: `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    return conn.sendMessage(m.chat, { text: `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐀𝐈 ﹒ TOANIME
-꒰ ◞⁺⊹ ．FROST MODE
+꒰ ◞⁺⊹ ．Trono de Hielo 💜
 
 .⃟𖥔 ݁. 𖦹˙— \`\`CONVERTIR A ANIME\`\` 💎 —˙𖦹.꒷
 
-── *📝 USO* ╏ ❄️
-👻 ➛ Responde a una foto con *.${command}*
-🦂 ➛ O manda *.${command} + link de imagen*
+── *📝 USO* ╏ 💜
+👑 ➛ Responde a una foto con *.${command}*
+⛓️ ➛ O manda *.${command} + link de imagen*
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━` }, { quoted: m })
   }
 
   try {
-    await conn.sendMessage(m.chat, { react: { text: '❄️', key: m.key } })
+    await conn.sendMessage(m.chat, { react: { text: '💜', key: m.key } })
 
     if (/image/.test(mime) &&!link) {
       let media = await q.download()
       link = await myCloud(media)
     }
 
-    await conn.sendMessage(m.chat, { text: `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    await conn.sendMessage(m.chat, { text: `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐀𝐈 ﹒ CONVIRTIENDO
 
-── *📝 ESTADO* ╏ ❄️
+── *📝 ESTADO* ╏ 💜
 ⚡ ➛ Convirtiendo a anime...
-👻 ➛ Espera un momento
+👑 ➛ Espera un momento
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━` }, { quoted: m })
 
     const buf = await faaBuffer(`https://api-faa.my.id/faa/toanime?url=${encodeURIComponent(link)}`)
 
-    await conn.sendMessage(m.chat, { image: buf, caption: `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    await conn.sendMessage(m.chat, { image: buf, caption: `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐀𝐈 ﹒ ANIME LISTO
 
-── *📝 DETALLE* ╏ ❄️
-👻 ➛ Anime listo
+── *📝 DETALLE* ╏ 💜
+👑 ➛ Anime listo
 💎 ➛ Peso: ${(buf.length/1024).toFixed(0)} KB
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━` }, { quoted: m })
 
   } catch (e) {
-    return conn.sendMessage(m.chat, { text: `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    return conn.sendMessage(m.chat, { text: `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐀𝐈 ﹒ ERROR
 
-── *💀 ERROR* ╏ ❄️
+── *💀 ERROR* ╏ 💜
 ❌ ➛ ${e.message}
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━` }, { quoted: m })
   }
 }
