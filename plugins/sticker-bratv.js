@@ -12,12 +12,12 @@ const fetchStickerVideo = async (text) => {
 const handler = async (m, { conn, text }) => {
   const fecha = moment.tz('America/Lima').format('DD/MM/YYYY hh:mm:ss a')
   const react = async (t) => { try { await conn.sendMessage(m.chat, { react: { text: t, key: m.key } }) } catch {} }
-  const head = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n꒰ ◞⁺⊹ ．${fecha}\n`
-  const foot = `\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`
+  const head = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n꒰ ◞⁺⊹ ．${fecha}\n`
+  const foot = `\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`
 
   // Marca de ventas fija
-  const PACK = 'PHANTOM PLUS'
-  const AUTHOR = '@whois.yallico • +51 927 174 369'
+  const PACK = 'EGOÍSTA BOT'
+  const AUTHOR = '@whoiss_yallico • +51 916 441 521'
 
   text = m.quoted?.text || text
   if (!text) {
@@ -34,7 +34,7 @@ const handler = async (m, { conn, text }) => {
     const videoBuffer = await fetchStickerVideo(text)
     const stickerBuffer = await sticker(videoBuffer, null, texto1, texto2)
     await conn.sendMessage(m.chat, { sticker: stickerBuffer }, { quoted: m })
-    await react('❄️')
+    await react('💜')
   } catch (e) {
     await react('❌')
     await conn.reply(m.chat, head + `\n⤷ ┇ 𝐁𝐑𝐀𝐓𝐕 ﹒ ERROR ：✿ 。\n\n❌ Error al generar sticker` + foot, m)
