@@ -11,11 +11,11 @@ const handler = async (m, { isOwner, isAdmin, conn, participants, args }) => {
     if (!(isAdmin || isOwner)) {
       await react('❌')
       return conn.sendMessage(m.chat, {
-        text: `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n⛓️ ┇ 𝐄𝐑𝐑𝐎𝐑 ﹒ TAGALL\n꒰ ◞⁺⊹ ．${fecha}\n\n── *📝 AVISO* ╏ ❄️\n❌ ➛ Solo admins pueden invocar al sistema\n👻 ➛ PHANTOM PLUS solo obedece a los admins pe\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`
+        text: `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n⛓️ ┇ 𝐄𝐑𝐑𝐎𝐑 ﹒ TAGALL\n꒰ ◞⁺⊹ ．${fecha}\n\n── *📝 AVISO* ╏ 💜\n❌ ➛ Solo admins pueden invocar al sistema\n👑 ➛ EGOÍSTA BOT solo obedece a los admins pe\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`
       }, { quoted: m })
     }
 
-    const customMessage = args.join(' ') || '❄️ LLAMADO GENERAL - PHANTOM PLUS'
+    const customMessage = args.join(' ') || '💜 LLAMADO GENERAL - EGOÍSTA BOT'
     const groupMetadata = await conn.groupMetadata(m.chat).catch(() => ({ subject: 'Grupo', participants: [] }))
     const groupName = groupMetadata.subject
 
@@ -60,17 +60,17 @@ const handler = async (m, { isOwner, isAdmin, conn, participants, args }) => {
 
     const orderedFlags = countryFlags.map(c => c.bandera).concat(['🚩'])
 
-    const catalogoImg = { url: 'https://files.evogb.win/9BFoEi.jpg' }
+    const catalogoImg = { url: 'https://files.evogb.win/pq9scK.jpg' }
 
-    let messageText = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    let messageText = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐋𝐋𝐀𝐌𝐀𝐃𝐎 ﹒ GENERAL
 ꒰ ◞⁺⊹ ．${fecha}
 
-.⃟𖥔 ݁. 𖦹˙— \`\`TAGALL\`\` 👻 —˙𖦹.꒷
-👻 PHANTOM PLUS los está llamando... ¡Despierten! ❄️
+.⃟𖥔 ݁. 𖦹˙— \`\`TAGALL\`\` 👑 —˙𖦹.꒷
+👑 EGOÍSTA BOT los está llamando... ¡Despierten! 💜
 
-── *📊 INFO PHANTOM* ╏ ❄️
+── *📊 INFO EGOÍSTA* ╏ 💜
 👥 ➛ Grupo: *${groupName}*
 👤 ➛ Usuarios: *${participants.length}*
 💬 ➛ Mensaje: *${customMessage}*
@@ -89,14 +89,15 @@ const handler = async (m, { isOwner, isAdmin, conn, participants, args }) => {
     }
 
     messageText += `
-── *📝 NOTA* ╏ 👻
-❄️ ➛ Todos fueron llamados
-⛓️ ➛ PHANTOM PLUS los llamó
+── *📝 NOTA* ╏ 👑
+💜 ➛ Todos fueron llamados
+⛓️ ➛ EGOÍSTA BOT los llamó
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
 
     await conn.sendMessage(m.chat, {
@@ -105,26 +106,27 @@ const handler = async (m, { isOwner, isAdmin, conn, participants, args }) => {
       mentions: participants.map(a => a.jid || a.id)
     }, { quoted: m })
 
-    await react('❄️')
+    await react('💜')
 
   } catch (error) {
     console.error("[ERROR EN TODOS]:", error)
     await react('❌')
-    let errorMsg = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    let errorMsg = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐄𝐑𝐑𝐎𝐑 ﹒ TAGALL
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`ERROR\`\` ❌ —˙𖦹.꒷
 
-── *📝 AVISO* ╏ ❄️
+── *📝 AVISO* ╏ 💜
 ❌ ➛ Ocurrió un error al ejecutar el comando
-👻 ➛ PHANTOM PLUS falló
+👑 ➛ EGOÍSTA BOT falló
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
     conn.sendMessage(m.chat, { text: errorMsg }, { quoted: m })
   }
