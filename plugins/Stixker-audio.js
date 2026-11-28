@@ -15,6 +15,15 @@ let handler = async (m, { conn, command }) => {
 
     const PACK = 'EGOÍSTA BOT'
     const AUTHOR = '@whoiss_yallico • +51 916 441 521'
+    const MAX_SEG = 7
+
+    // Sacar duración real con ffprobe
+    const getDuracion = (path) => new Promise((res) => {
+        exec(`ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${path}"`, (e, out) => {
+            if (e) return res(0)
+            res(parseFloat(out) || 0)
+        })
+    })
 
     try {
         await react('⏳')
@@ -58,16 +67,27 @@ let handler = async (m, { conn, command }) => {
         )
         if (!isVideoMsg && !isAudioMsg) { await react('❌'); return error('Responde a un *video* o a un *audio*') }
 
+        // ⚠️ AVISO RÁPIDO ANTES DE DESCARGAR: si WhatsApp ya dice que dura más de 7s, corta de una
+        let duracionMsg = msgContent?.videoMessage?.seconds || msgContent?.audioMessage?.seconds || q.msg?.videoMessage?.seconds || q.msg?.audioMessage?.seconds || 0
+        if (duracionMsg > MAX_SEG) {
+            await react('❌')
+            return error(`⏱️ *MÁXIMO ${MAX_SEG} SEGUNDOS*\n\nTu ${isVideoMsg ? 'video' : 'audio'} dura *${duracionMsg}s* ❌\n\nRecórtalo a ${MAX_SEG} segundos o menos y vuelve a intentar.\nSi dura 8s, 9s o más, no se puede hacer .saudio.`)
+        }
+
         let mediaBuffer = await q.download()
         fs.writeFileSync('./temp/input-saudio.mp4', mediaBuffer)
+
+        // ⚠️ SEGUNDA VERIFICACIÓN REAL con ffprobe (por si WhatsApp miente en los segundos)
+        let duracionReal = await getDuracion('./temp/input-saudio.mp4')
+        if (duracionReal > MAX_SEG) {
+            await react('❌')
+            return error(`⏱️ *MÁXIMO ${MAX_SEG} SEGUNDOS*\n\nTu ${isVideoMsg ? 'video' : 'audio'} dura *${Math.ceil(duracionReal)}s* ❌\n\nRecórtalo a ${MAX_SEG} segundos o menos y vuelve a intentar.\nSi dura 8s, 9s o más, no se puede hacer .saudio.`)
+        }
+
         let stickerPath = './src/Ex.webp'
         let audioFilePath = null
 
         if (isVideoMsg) {
-            // FIX CONTENIDO NO APARECE: antes comprimíamos con ffmpeg y le volvíamos a poner EXIF
-            // Eso ROMPE el webp animado, por eso se escuchaba pero no se veía nada.
-            // Ahora usamos DIRECTO lo que bota tu lib/sticker.js, que ya viene 512x512 y con EXIF.
-            // NO comprimir, NO re-poner EXIF.
             let stickerBuffer = await sticker(mediaBuffer, false, PACK, AUTHOR)
             fs.writeFileSync('./temp/sticker-saudio.webp', stickerBuffer)
             stickerPath = './temp/sticker-saudio.webp'
@@ -84,7 +104,6 @@ let handler = async (m, { conn, command }) => {
                 })
                 audioFilePath = './temp/audio-saudio2.ogg'
             } catch { audioFilePath = './temp/audio-saudio.ogg' }
-            // Audio solo: usar Ex.webp TAL CUAL, sin tocarlo
             stickerPath = './src/Ex.webp'
         }
 
