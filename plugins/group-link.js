@@ -12,50 +12,52 @@ let handler = async (m, { conn }) => {
         let link = await conn.groupInviteCode(m.chat)
         let groupMetadata = await conn.groupMetadata(m.chat)
 
-        let texto = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+        let texto = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐋𝐈𝐍𝐊 ﹒ DEL GRUPO
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`INVITACIÓN\`\` 🔗 —˙𖦹.꒷
 
-── *📊 INFORMACIÓN* ╏ ❄️
+── *📊 INFORMACIÓN* ╏ 💜
 👥 ➛ Grupo: *${groupMetadata.subject}*
-👻 ➛ PHANTOM PLUS te pasa el link
+👑 ➛ EGOÍSTA BOT te pasa el link
 
 ── *🔗 ENLACE* ╏ ⛓️
 https://chat.whatsapp.com/${link}
 
-── *📝 NOTAS* ╏ ❄️
+── *📝 NOTAS* ╏ 💜
 🔒 ➛ Solo admins pueden resetear el link
 ⚠️ ➛ No lo compartas con desconocidos
-❄️ ➛ PHANTOM PLUS lo aprueba
+💜 ➛ EGOÍSTA BOT lo aprueba
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
 
         await conn.sendMessage(m.chat, { text: texto }, { quoted: m })
     } catch (e) {
         await react('❌')
-        let error = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+        let error = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐄𝐑𝐑𝐎𝐑 ﹒ LINK
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`ERROR\`\` ❌ —˙𖦹.꒷
 
-── *📝 AVISO* ╏ ❄️
+── *📝 AVISO* ╏ 💜
 ❌ ➛ No pude obtener el link
 🔒 ➛ ¿Soy admin del grupo?
-👻 ➛ PHANTOM PLUS dice: hazme admin pe
+👑 ➛ EGOÍSTA BOT dice: hazme admin pe
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
         conn.sendMessage(m.chat, { text: error }, { quoted: m })
     }
