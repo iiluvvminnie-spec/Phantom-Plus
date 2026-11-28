@@ -4,7 +4,7 @@
 > Hecho con amor por **Whoiss_Yallico** 👑
 
 <p align="center">
-  <img src="https://files.evogb.win/QFXQtu.jpg" width="300">
+  <img src="https://files.evogb.win/pq9scK.jpg" width="300" style="border-radius: 20px;">
 </p>
 
 <p align="center">
@@ -15,7 +15,16 @@
 
 ---
 
-## 👑 Owner
+## 👑 Creador
+
+<p align="center">
+  <img src="https://files.evogb.win/ofCAhx.jpg" width="200" style="border-radius: 50%;">
+</p>
+
+<p align="center">
+  <b>Whoiss_Yallico 👑</b><br>
+  Creador de EGOÍSTA BOT 💜
+</p>
 
 | Info | Detalle |
 | --- | --- |
