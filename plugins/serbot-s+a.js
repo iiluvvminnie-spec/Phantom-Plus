@@ -6,12 +6,6 @@ import { randomBytes } from 'crypto'
 import { prepareWAMessageMedia, proto } from '@whiskeysockets/baileys'
 moment.locale('es')
 
-// ERROR "ffmpeg timeout o error" era por esto:
-// Le puse timeout de 30 seg, pero tu VPS es lento.
-// Un video de 17 seg en 1080p tarda 40-60 seg en convertir.
-// A los 30 seg lo mataba y te botaba ese error.
-// AHORA: timeout de 120 seg, y si un paso falla no se cae todo.
-
 const MAX_STICKER_JOBS = 30
 const FFMPEG_TIMEOUT = 120 * 1000
 const MAX_VIDEO_DURATION = 30
@@ -50,7 +44,6 @@ const runFFmpeg = (cmd) => new Promise((res, rej) => {
         res(stdout)
     })
 })
-// Si el thumb falla, no debe tumbar todo el sticker
 const runFFmpegSoft = async (cmd) => { try { await runFFmpeg(cmd) } catch (e) { console.log('Paso suave falló, sigo:', e.message) } }
 
 const getDuration = async (path) => {
@@ -83,7 +76,7 @@ let handler = async (m, { conn, command }) => {
             return mm.includes('video') || mm.includes('audio') || !!obj.msg?.videoMessage || !!obj.msg?.audioMessage || !!obj.message?.videoMessage || !!obj.message?.audioMessage
         }
         if (!hasMedia(q) && hasMedia(m)) q = m
-        if (!hasMedia(q)) { await react('❌'); return error('Responde a un *video con sonido* o a un *audio*\n\nUso:\n*.s+a* respondiendo a un video\n*.s+a* respondiendo a un audio') }
+        if (!hasMedia(q)) { await react('❌'); return error('Responde a un *video con sonido* o a un *audio*\n\nUso:\n*.s+a* respondiendo a un video\n*.saudio* respondiendo a un video\n*.s+a* respondiendo a un audio\n*.saudio* respondiendo a un audio') }
 
         let mime = (q.msg?.mimetype || q.mimetype || q.mediaType || q.msg?.videoMessage?.mimetype || q.msg?.audioMessage?.mimetype || '').toLowerCase()
         let msgContent = q.msg || q.message || q
@@ -113,7 +106,6 @@ let handler = async (m, { conn, command }) => {
             if (realDuration <= 0) realDuration = MAX_VIDEO_DURATION
             let wantDuration = Math.min(realDuration, MAX_VIDEO_DURATION)
 
-            // Thumb suave: si falla, no tumba el sticker
             await runFFmpegSoft(`ffmpeg -y -i "${inputPath}" -ss 0 -vframes 1 -q:v 5 "${thumbPath}"`)
 
             let finalStickerPath = webpPath
@@ -126,7 +118,6 @@ let handler = async (m, { conn, command }) => {
                 else if (pesoMB < 6) cfg = { fps: 8, size: 448, q: 40 }
                 else cfg = { fps: 6, size: 320, q: 35 }
 
-                // Comando simplificado: sin color=0x00000000 que en algunos ffmpeg falla
                 await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${wantDuration} -vf "scale=${cfg.size}:${cfg.size}:force_original_aspect_ratio=decrease,pad=${cfg.size}:${cfg.size}:(ow-iw)/2:(oh-ih)/2,fps=${cfg.fps}" -loop 0 -q:v ${cfg.q} -lossless 0 -compression_level 6 "${webpPath}"`)
 
                 if (fs.existsSync(webpPath) && fs.statSync(webpPath).size > TARGET_ANIMATED) {
@@ -144,8 +135,6 @@ let handler = async (m, { conn, command }) => {
                 const audioBitrate = finalDuration > 20 ? '16k' : finalDuration > 10 ? '24k' : '32k'
                 await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${finalDuration} -vn -ac 1 -c:a libopus -b:a ${audioBitrate} "${audioPath}"`)
             } else {
-                // Audio solo: SIN drawtext, porque en VPS sin fuentes falla y daba timeout
-                // Solo fondo morado + barras, sin texto
                 const bars = Array.from({ length: WAVEFORM_BARS }, (_, i) => {
                     const h = 20 + Math.floor(Math.abs(Math.sin(i * 0.7)) * 80)
                     const x = 20 + i * 14
@@ -226,12 +215,12 @@ let handler = async (m, { conn, command }) => {
 
         await react('💜')
     } catch (e) {
-        console.error('Error en .s+a:', e)
+        console.error('Error en .s+a / .saudio:', e)
         await react('❌'); error('Error: ' + e.message)
     }
 }
 
-handler.help = ['s+a']
+handler.help = ['s+a', 'saudio']
 handler.tags = ['sticker']
-handler.command = /^(s\+a)$/i
+handler.command = /^(s\+a|saudio|audiosticker|s-audio)$/i
 export default handler
