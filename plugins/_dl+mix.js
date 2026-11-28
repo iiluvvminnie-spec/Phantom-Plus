@@ -99,14 +99,14 @@ let handler = async (m, { conn, text }) => {
   }
 
   if (!media && !link) {
-    await conn.sendMessage(m.chat, { react: { text: '❄️', key: m.key } })
-    return conn.sendMessage(m.chat, { text: `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n꒰❄️꒱ Responde a una imagen o manda link\n\n❄️ Ejemplo: *.removebg*\n❄️ Ejemplo: *.removebg https://link.jpg*\n\nPasos: 1️⃣ Sube a Evogb → 2️⃣ HD x2 → x4 → 3️⃣ Quita fondo\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━` }, { quoted: m })
+    await conn.sendMessage(m.chat, { react: { text: '💜', key: m.key } })
+    return conn.sendMessage(m.chat, { text: `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n꒰💜꒱ Responde a una imagen o manda link\n\n💜 Ejemplo: *.removebg*\n💜 Ejemplo: *.removebg https://link.jpg*\n\nPasos: 1️⃣ Sube a Evogb → 2️⃣ HD x2 → x4 → 3️⃣ Quita fondo\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━` }, { quoted: m })
   }
 
   // ===== MEJORA 8 APLICADA: 1 solo mensaje editable, no 4 mensajes =====
   let procMsg = null
   const sendProc = async (pasoTexto) => {
-    const txt = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n${pasoTexto}\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`
+    const txt = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n${pasoTexto}\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`
     try {
       if (!procMsg) {
         procMsg = await conn.sendMessage(m.chat, { text: txt }, { quoted: m })
@@ -138,36 +138,37 @@ let handler = async (m, { conn, text }) => {
 
     let linkFinal = await myCloud(finalBuffer).catch(() => null)
 
-    const caption = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    const caption = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
-╭───INFO ꒰❄️꒱────╮
-❄️ Tipo: Removebg + HD x4
-❄️ API: Stellar
-❄️ Peso final: ${(finalBuffer.length / 1024).toFixed(0)} KB
+╭───INFO ꒰💜꒱────╮
+💜 Tipo: Removebg + HD x4
+💜 API: Stellar
+💜 Peso final: ${(finalBuffer.length / 1024).toFixed(0)} KB
 ╰─────── ݁ ˖Ი𐑼⋆────╯
 
 🔗 *Original:* ${linkOriginal}
 🔗 *HD x4:* ${linkHD || 'No se pudo subir'}
 🔗 *Sin fondo:* ${linkFinal || 'No se pudo subir'}
 
-꒰❄️꒱ Fondo eliminado - listo
+꒰💜꒱ Fondo eliminado - listo
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
 
     await deleteProc()
-    await conn.sendMessage(m.chat, { react: { text: '❄️', key: m.key } })
+    await conn.sendMessage(m.chat, { react: { text: '💜', key: m.key } })
     await conn.sendMessage(m.chat, { image: finalBuffer, caption }, { quoted: m })
-    await conn.sendMessage(m.chat, { document: finalBuffer, mimetype: 'image/png', fileName: `removebg-hd-phantom-plus-frost.png` }, { quoted: m })
+    await conn.sendMessage(m.chat, { document: finalBuffer, mimetype: 'image/png', fileName: `removebg-hd-egoista-bot.png` }, { quoted: m })
 
   } catch (e) {
     console.error(e)
     await deleteProc()
     await conn.sendMessage(m.chat, { react: { text: '❌', key: m.key } })
-    return conn.sendMessage(m.chat, { text: `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n꒰❌꒱ Error: ${e.message}\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━` }, { quoted: m })
+    return conn.sendMessage(m.chat, { text: `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n꒰❌꒱ Error: ${e.message}\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━` }, { quoted: m })
   }
 }
 
