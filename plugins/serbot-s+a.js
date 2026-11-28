@@ -6,16 +6,14 @@ import { randomBytes } from 'crypto'
 import { prepareWAMessageMedia, proto } from '@whiskeysockets/baileys'
 moment.locale('es')
 
-// POR QUÉ EL DE 17 SEG SE DEMORA Y NO LLEGA:
-// El código anterior probaba 10 veces el mismo video:
-// 30 seg a 12fps, luego a 10fps, luego a 8fps... cada intento es un ffmpeg completo.
-// Si tu video de 17 seg es pesado (1080p, mucho movimiento), cada intento tarda 30-40 seg.
-// 10 intentos = 5 minutos. Tú piensas que no funciona y lo cancelas.
-// AHORA: Ya no prueba 10 veces. Elige UNA sola calidad según el peso del video.
-// Así el de 17 seg sale en 10-15 seg igual que el de 25 seg de la canción.
+// ERROR "ffmpeg timeout o error" era por esto:
+// Le puse timeout de 30 seg, pero tu VPS es lento.
+// Un video de 17 seg en 1080p tarda 40-60 seg en convertir.
+// A los 30 seg lo mataba y te botaba ese error.
+// AHORA: timeout de 120 seg, y si un paso falla no se cae todo.
 
 const MAX_STICKER_JOBS = 30
-const FFMPEG_TIMEOUT = 30 * 1000
+const FFMPEG_TIMEOUT = 120 * 1000
 const MAX_VIDEO_DURATION = 30
 const MAX_FILE_SIZE = 10 * 1024 * 1024
 const STICKER_SIZE = 512
@@ -43,12 +41,23 @@ const runJob = (fn) => new Promise((res, rej) => {
 })
 
 const runFFmpeg = (cmd) => new Promise((res, rej) => {
-    exec(cmd, { timeout: FFMPEG_TIMEOUT, maxBuffer: 1024 * 1024 * 10 }, (e, stdout, stderr) => e ? rej(new Error('ffmpeg timeout o error')) : res(stdout))
+    exec(cmd, { timeout: FFMPEG_TIMEOUT, maxBuffer: 1024 * 1024 * 20 }, (e, stdout, stderr) => {
+        if (e) {
+            console.log('FFMPEG falló:', cmd.slice(0, 120))
+            console.log('FFMPEG stderr:', String(stderr || e.message).slice(0, 500))
+            return rej(new Error('ffmpeg error: ' + String(stderr || e.message).slice(0, 200)))
+        }
+        res(stdout)
+    })
 })
+// Si el thumb falla, no debe tumbar todo el sticker
+const runFFmpegSoft = async (cmd) => { try { await runFFmpeg(cmd) } catch (e) { console.log('Paso suave falló, sigo:', e.message) } }
 
 const getDuration = async (path) => {
     try {
-        const out = await runFFmpeg(`ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${path}"`)
+        const out = await new Promise((res, rej) => {
+            exec(`ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${path}"`, { timeout: 15000 }, (e, stdout) => e ? rej(e) : res(stdout))
+        })
         return parseFloat(out) || 0
     } catch { return 0 }
 }
@@ -104,27 +113,26 @@ let handler = async (m, { conn, command }) => {
             if (realDuration <= 0) realDuration = MAX_VIDEO_DURATION
             let wantDuration = Math.min(realDuration, MAX_VIDEO_DURATION)
 
-            await runFFmpeg(`ffmpeg -y -i "${inputPath}" -ss 0 -vframes 1 -q:v 5 "${thumbPath}"`)
+            // Thumb suave: si falla, no tumba el sticker
+            await runFFmpegSoft(`ffmpeg -y -i "${inputPath}" -ss 0 -vframes 1 -q:v 5 "${thumbPath}"`)
 
             let finalStickerPath = webpPath
             let finalDuration = wantDuration
 
             if (isVideoMsg) {
-                // ELEGIR 1 SOLA CALIDAD SEGÚN EL PESO, NO PROBAR 10 VECES
-                // Video liviano = calidad alta, video pesado = calidad baja directo
-                // Así no se demora 5 minutos
                 const pesoMB = mediaBuffer.length / 1024 / 1024
                 let cfg
                 if (pesoMB < 3) cfg = { fps: 10, size: 512, q: 50 }
                 else if (pesoMB < 6) cfg = { fps: 8, size: 448, q: 40 }
                 else cfg = { fps: 6, size: 320, q: 35 }
 
-                await runFFmpeg(`ffmpeg -y -threads 2 -i "${inputPath}" -t ${wantDuration} -vf "scale=${cfg.size}:${cfg.size}:force_original_aspect_ratio=decrease,pad=${cfg.size}:${cfg.size}:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=${cfg.fps}" -loop 0 -q:v ${cfg.q} -lossless 0 -compression_level 6 "${webpPath}"`)
+                // Comando simplificado: sin color=0x00000000 que en algunos ffmpeg falla
+                await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${wantDuration} -vf "scale=${cfg.size}:${cfg.size}:force_original_aspect_ratio=decrease,pad=${cfg.size}:${cfg.size}:(ow-iw)/2:(oh-ih)/2,fps=${cfg.fps}" -loop 0 -q:v ${cfg.q} -lossless 0 -compression_level 6 "${webpPath}"`)
 
-                // Solo 1 reintento si de verdad se pasó de 480KB, no 10
-                if (fs.statSync(webpPath).size > TARGET_ANIMATED) {
-                    await runFFmpeg(`ffmpeg -y -threads 2 -i "${inputPath}" -t ${wantDuration} -vf "scale=256:256:force_original_aspect_ratio=decrease,pad=256:256:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=5" -loop 0 -q:v 30 -lossless 0 -compression_level 6 "${webpPath}"`)
+                if (fs.existsSync(webpPath) && fs.statSync(webpPath).size > TARGET_ANIMATED) {
+                    await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${wantDuration} -vf "scale=256:256:force_original_aspect_ratio=decrease,pad=256:256:(ow-iw)/2:(oh-ih)/2,fps=5" -loop 0 -q:v 30 -lossless 0 -compression_level 6 "${webpPath}"`)
                 }
+                if (!fs.existsSync(webpPath)) throw new Error('No se pudo crear el webp. El video puede estar dañado o en un formato que ffmpeg no lee.')
 
                 try {
                     let buf = fs.readFileSync(webpPath)
@@ -136,13 +144,14 @@ let handler = async (m, { conn, command }) => {
                 const audioBitrate = finalDuration > 20 ? '16k' : finalDuration > 10 ? '24k' : '32k'
                 await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${finalDuration} -vn -ac 1 -c:a libopus -b:a ${audioBitrate} "${audioPath}"`)
             } else {
-                finalDuration = wantDuration
+                // Audio solo: SIN drawtext, porque en VPS sin fuentes falla y daba timeout
+                // Solo fondo morado + barras, sin texto
                 const bars = Array.from({ length: WAVEFORM_BARS }, (_, i) => {
                     const h = 20 + Math.floor(Math.abs(Math.sin(i * 0.7)) * 80)
                     const x = 20 + i * 14
                     return `drawbox=x=${x}:y=${100 - h / 2}:w=8:h=${h}:color=white:t=fill`
                 }).join(',')
-                await runFFmpeg(`ffmpeg -y -f lavfi -i color=c=0x6A1B9A:s=${STICKER_SIZE}x${STICKER_SIZE}:d=1 -vf "${bars},drawtext=text='EGOISTA BOT':fontcolor=white:fontsize=${FONT_SIZE}:x=(w-text_w)/2:y=180" -frames:v 1 "${wavePath}"`)
+                await runFFmpeg(`ffmpeg -y -f lavfi -i color=c=0x6A1B9A:s=${STICKER_SIZE}x${STICKER_SIZE}:d=1 -vf "${bars}" -frames:v 1 "${wavePath}"`)
                 let waveBuffer = fs.readFileSync(wavePath)
                 let stickerBuffer = await sticker(waveBuffer, false, PACK, AUTHOR)
                 fs.writeFileSync(webpPath, stickerBuffer)
