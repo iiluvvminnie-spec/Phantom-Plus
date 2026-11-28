@@ -7,31 +7,30 @@ import fetch from 'node-fetch'
 import axios from 'axios'
 
 global.owner = [
-  [ '51916441521', 'Barboza OFC 🌃', true ],
-  [ '51924636698', 'Jota 🐼', true ]
+  [ '51916441521', 'Whoiss_Yallico 👑', true ]
 ]
 
 global.mods = []
 global.prems = []
 
-global.packname = `[ 𝙉𝙤𝙭 𝘽ο𝙩 🌃`
-global.author = '𝙉𝙤𝙭 𝘽ο𝙩 𝙈𝘿 🌃]'
-global.stickpack = '© 𝙉𝙤𝙭 𝘽ο𝙩 𝙈𝘿 🌃'
-global.stickauth = '𝘽𝙮 𝙉𝙤𝙭 𝘽ο𝙩'
-global.wm = '𝙉𝙤𝙭 🌃'
-global.botname = '[ 𝙉𝙤𝙭 𝘽ο𝙩 𝙈𝘿 🌃 ]'
-global.textbot = `𝙋ο𝙬𝙚𝙧𝙚𝙙 𝙗𝙮 𝙉𝙤𝙭 🌀`
-global.dev = '• 𝙋ο𝙬𝙚𝙧𝙚𝙙 𝙗𝙮 𝘾ο𝙢𝙪𝙣𝙞𝙩𝙮 𝙉𝙤𝙭 𝘽ο𝙩 𝙈𝘿 🌃'
-global.wait = '🌪️ *𝘼𝙜𝙪𝙖𝙧𝙙𝙚 𝙪𝙣 𝙢ο𝙢𝙚𝙣𝙩ο, 𝙨ο𝙮 𝙡𝙚𝙣𝙩ο... ฅ^•ﻌ•^ฅ\n> 𝙉𝙤𝙭 𝘽ο𝙩 𝙈𝘿 🌃 🌪️*'
-global.listo = '*𝘼𝙦𝙪𝙞 𝙩𝙞𝙚𝙣𝙚 ฅ^•ﻌ•^ฅ*'
-global.namechannel = '𝙉𝙤𝙭 𝘽ο𝙩 𝙈𝘿 🌃'
+global.packname = `EGOÍSTA BOT 💜`
+global.author = '@whoiss_yallico • +51 916 441 521'
+global.stickpack = '© EGOÍSTA BOT 💜'
+global.stickauth = 'By Whoiss_Yallico 👑'
+global.wm = 'EGOÍSTA BOT 💜'
+global.botname = 'EGOÍSTA BOT 💜👑'
+global.textbot = `Powered by EGOÍSTA BOT 💜`
+global.dev = '• Powered by EGOÍSTA BOT 💜👑'
+global.wait = '💜 *Espera un momento... 👑*'
+global.listo = '*Aquí tienes 💜👑*'
+global.namechannel = 'EGOÍSTA BOT 💜'
 global.channel = 'https://whatsapp.com/channel/0029Vaua0ZD3gvWjQaIpSy18'
 
 global.catalogo = fs.readFileSync('./storage/img/catalogo.png')
 
 global.group = 'https://chat.whatsapp.com/CBuLXuVZcg9FEfCSHiY6b0'
 global.canal = 'https://whatsapp.com/channel/0029Vaua0ZD3gvWjQaIpSy18'
-global.insta = 'https://www.insta.com/sebastian_barboza13'
+global.insta = 'https://www.instagram.com/whoiss_yallico'
 
 // IMAGEN GLOBAL FIJA
 global.botimg = 'https://files.evogb.win/QFXQtu.jpg'
