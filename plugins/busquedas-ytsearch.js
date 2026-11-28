@@ -14,45 +14,47 @@ let handler = async (m, { conn, text }) => {
 
     if (!text) {
         await react('❌')
-        let error = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+        let error = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐄𝐑𝐑𝐎𝐑 ﹒ YOUTUBE
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`ERROR\`\` ❌ —˙𖦹.꒷
 
-── *📝 AVISO* ╏ ❄️
+── *📝 AVISO* ╏ 💜
 ❌ ➛ ¿Qué deseas buscar en YouTube?
-👻 ➛ PHANTOM PLUS dice: escribe algo pe
+👑 ➛ EGOÍSTA BOT dice: escribe algo pe
 
 ── *💡 EJEMPLO* ╏ ⛓️
-➛.ytsearch Phantom Frost
+➛.ytsearch Egoísta
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
         return conn.sendMessage(m.chat, { text: error }, { quoted: m })
     }
 
-    await react('❄️')
-    await m.reply(`❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    await react('💜')
+    await m.reply(`💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐁𝐔𝐒𝐂𝐀𝐍𝐃𝐎 ﹒ YOUTUBE
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`BUSCANDO\`\` 🔍 —˙𖦹.꒷
 
-── *📊 ESTADO* ╏ ❄️
+── *📊 ESTADO* ╏ 💜
 🔍 ➛ Buscando: *${text}*
 ⏳ ➛ Conectando a StellarWA...
-👻 ➛ PHANTOM PLUS buscando
+👑 ➛ EGOÍSTA BOT buscando
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`)
 
     try {
@@ -60,41 +62,42 @@ let handler = async (m, { conn, text }) => {
 
         if (!data.status ||!data.result || data.result.length === 0) {
             await react('❌')
-            let vacio = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+            let vacio = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐒𝐈𝐍 𝐑𝐄𝐒𝐔𝐋𝐓𝐀𝐃𝐎𝐒 ﹒ YOUTUBE
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`VACIO\`\` 📭 —˙𖦹.꒷
 
-── *📝 AVISO* ╏ ❄️
+── *📝 AVISO* ╏ 💜
 📭 ➛ No se encontraron resultados para: *${text}*
-❄️ ➛ PHANTOM PLUS no encontró nada
+💜 ➛ EGOÍSTA BOT no encontró nada
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
             return conn.sendMessage(m.chat, { text: vacio }, { quoted: m })
         }
 
         let res = data.result.slice(0, 5).map((v, i) => 
-`── *${i+1}* ╏ ❄️
+`── *${i+1}* ╏ 💜
 📺 ➛ *${v.title}*
 ⏱️ ➛ Duración: *${v.duration}*
 👁️ ➛ Vistas: *${v.views}*
 👤 ➛ Canal: *${v.author}*
 🔗 ➛ ${v.url}`).join('\n\n')
 
-        let caption = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+        let caption = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐓𝐎𝐏 𝟓 ﹒ RESULTADOS
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`RESULTADOS\`\` 📺 —˙𖦹.꒷
 
-── *📊 BÚSQUEDA* ╏ ❄️
+── *📊 BÚSQUEDA* ╏ 💜
 🔎 ➛ ${text}
 
 ${res}
@@ -103,39 +106,41 @@ ${res}
 ── *📋 INFORMACIÓN* ╏ ⛓️
 👤 ➛ Solicitado por: ${user}
 👥 ➛ Grupo: *${groupName}*
-👻 ➛ Buscado por PHANTOM PLUS
+👑 ➛ Buscado por EGOÍSTA BOT
 
-── *💡 TIP* ╏ ❄️
+── *💡 TIP* ╏ 💜
 ➛.ytmp4 + link
 ➛.ytmp3 + link
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
 
         await conn.sendMessage(m.chat, { text: caption, mentions: [m.sender] }, { quoted: m })
-        await react('❄️')
+        await react('💜')
     } catch (e) { 
         console.error(e)
         await react('❌')
-        let error = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+        let error = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐄𝐑𝐑𝐎𝐑 ﹒ YOUTUBE
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`ERROR\`\` ❌ —˙𖦹.꒷
 
-── *📝 AVISO* ╏ ❄️
+── *📝 AVISO* ╏ 💜
 ❌ ➛ Error al conectar con StellarWA
 🔧 ➛ Intenta más tarde
-👻 ➛ PHANTOM PLUS dice: el api se cayó
+👑 ➛ EGOÍSTA BOT dice: el api se cayó
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
         conn.sendMessage(m.chat, { text: error }, { quoted: m })
     }
