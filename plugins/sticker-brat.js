@@ -10,12 +10,12 @@ moment.locale('es')
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   const fecha = moment.tz('America/Lima').format('DD/MM/YYYY hh:mm:ss a')
   const react = async (t) => { try { await conn.sendMessage(m.chat, { react: { text: t, key: m.key } }) } catch {} }
-  const head = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n꒰ ◞⁺⊹ ．${fecha}\n`
-  const foot = `\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`
+  const head = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n꒰ ◞⁺⊹ ．${fecha}\n`
+  const foot = `\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`
 
   // Marca de ventas fija
-  const PACK = 'PHANTOM PLUS'
-  const AUTHOR = '@whois.yallico • +51 927 174 369'
+  const PACK = 'EGOÍSTA BOT'
+  const AUTHOR = '@whoiss_yallico • +51 916 441 521'
 
   let q = m.quoted ? m.quoted : m
   let txt = text || q.text || q.caption || ''
@@ -42,11 +42,11 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     })
 
     let stickerBuffer = fs.readFileSync(tmpOutput)
-    // Marca Phantom Plus
+    // Marca EGOÍSTA BOT
     stickerBuffer = await addExif(stickerBuffer, PACK, AUTHOR)
     await conn.sendMessage(m.chat, { sticker: stickerBuffer }, { quoted: m })
     fs.unlinkSync(tmpInput); fs.unlinkSync(tmpOutput)
-    await react('❄️')
+    await react('💜')
   } catch (e) {
     await react('❌')
     await m.reply(head + `\n⤷ ┇ 𝐁𝐑𝐀𝐓 ﹒ ERROR ：✿ 。\n\n❌ Error al generar sticker` + foot, m)
