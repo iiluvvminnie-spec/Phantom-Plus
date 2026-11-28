@@ -32,14 +32,14 @@ async function stellarUpscale(buffer, scale, key) {
 let handler = async (m, { conn, usedPrefix }) => {
   const fecha = moment.tz('America/Lima').format('DD/MM/YYYY hh:mm:ss a')
   const react = async (t) => { try { await conn.sendMessage(m.chat, { react: { text: t, key: m.key } }) } catch {} }
-  const head = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n꒰ ◞⁺⊹ ．${fecha}\n`
-  const foot = `\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`
+  const head = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n꒰ ◞⁺⊹ ．${fecha}\n`
+  const foot = `\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`
 
   let q = m.quoted ? m.quoted : m
   let mime = (q.msg || q).mimetype || ''
   if (!/image/.test(mime)) {
     await react('❌')
-    return conn.reply(m.chat, head + `\n⤷ ┇ 𝐇𝐃 ﹒ USO ：✿ 。\n\n❄️ Responde a una imagen con *${usedPrefix}hd*\n\n➛ Hará: x2 y luego automático a x4` + foot, m)
+    return conn.reply(m.chat, head + `\n⤷ ┇ 𝐇𝐃 ﹒ USO ：✿ 。\n\n💜 Responde a una imagen con *${usedPrefix}hd*\n\n➛ Hará: x2 y luego automático a x4` + foot, m)
   }
 
   let key = 'proyectsV2'
@@ -59,9 +59,9 @@ let handler = async (m, { conn, usedPrefix }) => {
     let finalHD = await stellarUpscale(firstHD, 2, key)
 
     await conn.sendFile(m.chat, finalHD, 'hd-x4.jpg',
-      head + `\n⤷ ┇ 𝐇𝐃 ﹒ COMPLETADO ：✿ 。\n\n.⃟𖥔 ݁. 𖦹˙— \`\`RESULTADO\`\` ❄️ —˙𖦹.꒷\n\n❄️ *HD x4 COMPLETADO*\n\n── *📊 DATOS* ╏ ❄️\n✿ ➛ x2 → x4 automático\n✿ ➛ Stellar API` + foot, m)
+      head + `\n⤷ ┇ 𝐇𝐃 ﹒ COMPLETADO ：✿ 。\n\n.⃟𖥔 ݁. 𖦹˙— \`\`RESULTADO\`\` 💜 —˙𖦹.꒷\n\n💜 *HD x4 COMPLETADO*\n\n── *📊 DATOS* ╏ 💜\n✿ ➛ x2 → x4 automático\n✿ ➛ Stellar API` + foot, m)
 
-    await react('❄️')
+    await react('💜')
 
   } catch (e) {
     console.error(e)
