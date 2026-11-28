@@ -9,14 +9,14 @@ let handler = async (m, { conn }) => {
   const react = async (text) => {
     try { await conn.sendMessage(m.chat, { react: { text: text, key: m.key } }) } catch {}
   }
-  const head = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n꒰ ◞⁺⊹ ．${fecha}\n`
-  const foot = `\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`
+  const head = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n꒰ ◞⁺⊹ ．${fecha}\n`
+  const foot = `\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`
 
   let q = m.quoted ? m.quoted : m
   let mime = (q.msg || q).mimetype || ''
   if (!mime) {
     await react('❌')
-    return conn.reply(m.chat, head + `\n⤷ ┇ 𝐔𝐏𝐋𝐎𝐀𝐃𝐄𝐑 ﹒ USO ：✿ 。\n\n➛ Responde a una *imagen, video, audio o documento* para subirlo. ❄️` + foot, m)
+    return conn.reply(m.chat, head + `\n⤷ ┇ 𝐔𝐏𝐋𝐎𝐀𝐃𝐄𝐑 ﹒ USO ：✿ 。\n\n➛ Responde a una *imagen, video, audio o documento* para subirlo. 💜` + foot, m)
   }
 
   try {
@@ -27,9 +27,9 @@ let handler = async (m, { conn }) => {
     let link = await myCloud(media)
     if (!link.url) throw new Error('Sin URL')
 
-    let txt = head + `\n⤷ ┇ 𝐔𝐏𝐋𝐎𝐀𝐃𝐄𝐑 ﹒ COMPLETADO ：✿ 。\n\n.⃟𖥔 ݁. 𖦹˙— \`\`RESULTADO\`\` ❄️ —˙𖦹.꒷\n\n── *📊 DATOS* ╏ ❄️\n🔗 ➛ ${link.url}\n📦 ➛ ${formatBytes(media.length)}\n🖥️ ➛ evogb.win` + foot
+    let txt = head + `\n⤷ ┇ 𝐔𝐏𝐋𝐎𝐀𝐃𝐄𝐑 ﹒ COMPLETADO ：✿ 。\n\n.⃟𖥔 ݁. 𖦹˙— \`\`RESULTADO\`\` 💜 —˙𖦹.꒷\n\n── *📊 DATOS* ╏ 💜\n🔗 ➛ ${link.url}\n📦 ➛ ${formatBytes(media.length)}\n🖥️ ➛ evogb.win` + foot
 
-    await react('❄️')
+    await react('💜')
     await conn.reply(m.chat, txt, m)
   } catch (e) {
     await react('❌')
