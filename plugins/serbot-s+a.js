@@ -3,7 +3,7 @@ import moment from 'moment-timezone'
 import fs from 'fs'
 import { exec } from 'child_process'
 import { randomBytes } from 'crypto'
-import { prepareWAMessageMedia, proto, generateWAMessageFromContent } from '@whiskeysockets/baileys'
+import { prepareWAMessageMedia, proto } from '@whiskeysockets/baileys'
 moment.locale('es')
 
 const MAX_STICKER_JOBS = 30
@@ -97,14 +97,6 @@ let handler = async (m, { conn, command }) => {
             if (duration > MAX_VIDEO_DURATION) duration = MAX_VIDEO_DURATION
             if (duration <= 0) duration = MAX_VIDEO_DURATION
 
-            // FIX "ME PIDE DESCARGAR NUEVAMENTE"
-            // Eso pasa por 3 motivos y los 3 se arreglan aquí:
-            // 1. Sticker pesaba 480KB - 1.1MB -> WhatsApp no lo auto-descarga
-            //    Ahora lo bajamos a MENOS DE 200KB, 3 seg, 8 fps
-            // 2. No tenía thumbnail -> WhatsApp no sabe que mostrar y pone "Descargar"
-            //    Ahora generamos thumb.jpg del primer frame y lo metemos en el mensaje
-            // 3. relayMessage sin messageId propio -> WhatsApp lo ve como mensaje extraño
-            //    Ahora usamos generateWAMessageFromContent que SÍ crea un ID válido
             await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${duration} -vf "scale=${STICKER_SIZE}:${STICKER_SIZE}:force_original_aspect_ratio=decrease,pad=${STICKER_SIZE}:${STICKER_SIZE}:(ow-iw)/2:(oh-ih)/2" -r 8 -an "${trimPath}"`)
             await runFFmpeg(`ffmpeg -y -i "${inputPath}" -ss 0 -vframes 1 -q:v 5 "${thumbPath}"`)
 
@@ -113,7 +105,6 @@ let handler = async (m, { conn, command }) => {
                 let trimBuffer = fs.readFileSync(trimPath)
                 let stickerBuffer = await sticker(trimBuffer, false, PACK, AUTHOR)
                 fs.writeFileSync(stickerPath, stickerBuffer)
-                // Si aún pesa más de 200KB, bajar calidad: 2 seg, 8 fps
                 if (fs.statSync(stickerPath).size > TARGET_ANIMATED) {
                     await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t 2 -vf "scale=384:384:force_original_aspect_ratio=decrease,pad=384:384:(ow-iw)/2:(oh-ih)/2" -r 8 -an "${trimPath}"`)
                     trimBuffer = fs.readFileSync(trimPath)
@@ -190,13 +181,13 @@ let handler = async (m, { conn, command }) => {
             stickerMsg.audioMessage = realAudioMessage
             if (thumb) stickerMsg.thumbnail = thumb
 
-            // Usar generateWAMessageFromContent en vez de relayMessage crudo
-            // Así WhatsApp lo guarda en caché y NO pide descargar de nuevo
-            const waMsg = generateWAMessageFromContent(m.chat, {
-                audioStickerMessage: { message: { stickerMessage: stickerMsg } }
-            }, { quoted: m, messageSecret: randomBytes(32) })
-
-            await conn.relayMessage(m.chat, waMsg.message, { messageId: waMsg.key.id })
+            // FIX: volvemos al relayMessage directo, que SÍ mandaba el sticker.
+            // El generateWAMessageFromContent era el que rompía el envío y por eso
+            // reaccionaba bien pero no llegaba nada.
+            await conn.relayMessage(m.chat, {
+                audioStickerMessage: { message: { stickerMessage: stickerMsg } },
+                messageContextInfo: { messageSecret: randomBytes(32) }
+            }, {})
 
             for (const f of [inputPath, trimPath, stickerPath, audioPath, wavePath, thumbPath]) {
                 try { if (fs.existsSync(f)) fs.unlinkSync(f) } catch {}
