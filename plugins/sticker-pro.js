@@ -7,14 +7,14 @@ const api = { url: 'https://api.stellarwa.xyz', key: 'proyectsV2' }
 
 let handler = async (m, { conn, text, usedPrefix, command, args }) => {
     const fecha = moment.tz('America/Lima').format('DD/MM/YYYY hh:mm:ss a')
-    const head = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n꒰ ◞⁺⊹ ．${fecha}\n`
-    const footer = `\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`
+    const head = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n꒰ ◞⁺⊹ ．${fecha}\n`
+    const footer = `\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`
     const react = async (t) => { try { await conn.sendMessage(m.chat, { react: { text: t, key: m.key } }) } catch {} }
     const error = (msg) => conn.sendMessage(m.chat, { text: head + `\n⤷ ┇ 𝐒𝐓𝐈𝐂𝐊𝐄𝐑 ﹒ ERROR ：✿ 。\n\n❌ ${msg}` + footer }, { quoted: m })
 
     // Marca de ventas fija para stickers
-    const PACK = 'PHANTOM PLUS'
-    const AUTHOR = '@whois.yallico • +51 927 174 369'
+    const PACK = 'EGOÍSTA BOT'
+    const AUTHOR = '@whoiss_yallico • +51 916 441 521'
 
     if (['wm','take','robar'].includes(command)) {
         if (!m.quoted || !/webp/.test(m.quoted.mimetype||'')) { await react('❌'); return error('Responde a un *sticker*') }
@@ -25,7 +25,7 @@ let handler = async (m, { conn, text, usedPrefix, command, args }) => {
             let img = await m.quoted.download()
             let stiker = await addExif(img, packname?.trim() || PACK, author?.trim() || AUTHOR)
             await conn.sendFile(m.chat, stiker, 'sticker.webp', '', m)
-            await react('❄️')
+            await react('💜')
         } catch { await react('❌'); error('Error al cambiar marca') }
         return
     }
@@ -39,7 +39,7 @@ let handler = async (m, { conn, text, usedPrefix, command, args }) => {
             let img = await q.download()
             let stiker = await sticker(img, false, PACK, AUTHOR)
             await conn.sendFile(m.chat, stiker, 'sticker.webp', '', m)
-            await react('❄️')
+            await react('💜')
         } catch { await react('❌'); error('Error al crear sticker') }
         return
     }
@@ -52,25 +52,25 @@ let handler = async (m, { conn, text, usedPrefix, command, args }) => {
             await react('⏳')
             let authorName = await conn.getName(m.sender).catch(()=> "Anónimo")
             let pp = await conn.profilePictureUrl(m.sender, 'image').catch(_ => 'https://telegra.ph/file/320b066dc81928b782c7b.png')
-            const obj = { type:"quote", format:"png", backgroundColor:"#0a1a2a", width:512, height:768, scale:2,
+            const obj = { type:"quote", format:"png", backgroundColor:"#2a0a3a", width:512, height:768, scale:2,
               messages:[{ entities:[], avatar:true, from:{id:1,name:authorName,photo:{url:pp}}, text:txt, replyMessage:{}}] }
             const json = await axios.post('https://btzqc.betabotz.eu.org/generate', obj, { headers:{'Content-Type':'application/json'} })
             const buffer = Buffer.from(json.data.result.image, 'base64')
             let stiker = await sticker(buffer, false, PACK, AUTHOR)
             await conn.sendFile(m.chat, stiker, 'quotly.webp', '', m)
-            await react('❄️')
+            await react('💜')
         } catch { await react('❌'); error('Error al generar') }
         return
     }
 
     if (['emojimix','mix'].includes(command)) {
         let [emoji1, emoji2] = text.split(/[&+\s]+/)
-        if (!emoji1 || !emoji2) { await react('❌'); return error(`Uso: *${usedPrefix}emojimix* ❄️+⚡`) }
+        if (!emoji1 || !emoji2) { await react('❌'); return error(`Uso: *${usedPrefix}emojimix* 💜+👑`) }
         try {
             await react('⏳')
             let url = `${api.url}/tools/emojimix?emoji1=${encodeURIComponent(emoji1)}&emoji2=${encodeURIComponent(emoji2)}&key=${api.key}`
             await conn.sendMessage(m.chat, { sticker:{url} }, { quoted:m })
-            await react('❄️')
+            await react('💜')
         } catch(e){ await react('❌'); error('Error al generar emojimix') }
     }
 }
