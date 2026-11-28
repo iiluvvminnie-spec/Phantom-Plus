@@ -27,23 +27,30 @@ async function faaBuffer(apiUrl) {
   })
   let url = j.result?.url || j.result?.image || j.result || j.url || j.data
   if (typeof url === 'object') url = url.url || url.image
-  if (!url ||!String(url).startsWith('http')) throw new Error('API no dio url')
+  if (!url || !String(url).startsWith('http')) throw new Error('API no dio url')
   const { data } = await axios.get(String(url).trim(), { responseType: 'arraybuffer' })
   return Buffer.from(data)
 }
 
 let handler = async (m, { conn, text, command }) => {
   let link = text?.trim()
-  let q = m.quoted? m.quoted : m
+  let q = m.quoted ? m.quoted : m
   let mime = (q.msg || q).mimetype || ''
 
-  if (!/image/.test(mime) &&!link) {
+  // Detectar cuál comando usó
+  const isGhibli = /ghibli/i.test(command)
+  const API = isGhibli ? 'toghibli' : 'toanime'
+  const TITULO = isGhibli ? 'TOGHIBLI' : 'TOANIME'
+  const NOMBRE = isGhibli ? 'Ghibli' : 'Anime'
+  const EMOJI = isGhibli ? '🌿' : '💎'
+
+  if (!/image/.test(mime) && !link) {
     return conn.sendMessage(m.chat, { text: `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
-⛓️ ┇ 𝐀𝐈 ﹒ TOANIME
+⛓️ ┇ 𝐀𝐈 ﹒ ${TITULO}
 ꒰ ◞⁺⊹ ．Trono de Hielo 💜
 
-.⃟𖥔 ݁. 𖦹˙— \`\`CONVERTIR A ANIME\`\` 💎 —˙𖦹.꒷
+.⃟𖥔 ݁. 𖦹˙— \`\`CONVERTIR A ${NOMBRE.toUpperCase()}\`\` ${EMOJI} —˙𖦹.꒷
 
 ── *📝 USO* ╏ 💜
 👑 ➛ Responde a una foto con *.${command}*
@@ -60,7 +67,7 @@ let handler = async (m, { conn, text, command }) => {
   try {
     await conn.sendMessage(m.chat, { react: { text: '💜', key: m.key } })
 
-    if (/image/.test(mime) &&!link) {
+    if (/image/.test(mime) && !link) {
       let media = await q.download()
       link = await myCloud(media)
     }
@@ -70,7 +77,7 @@ let handler = async (m, { conn, text, command }) => {
 ⛓️ ┇ 𝐀𝐈 ﹒ CONVIRTIENDO
 
 ── *📝 ESTADO* ╏ 💜
-⚡ ➛ Convirtiendo a anime...
+⚡ ➛ Convirtiendo a ${NOMBRE}...
 👑 ➛ Espera un momento
 
 ━━━━━━━━━━━
@@ -80,14 +87,14 @@ let handler = async (m, { conn, text, command }) => {
 👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━` }, { quoted: m })
 
-    const buf = await faaBuffer(`https://api-faa.my.id/faa/toanime?url=${encodeURIComponent(link)}`)
+    const buf = await faaBuffer(`https://api-faa.my.id/faa/${API}?url=${encodeURIComponent(link)}`)
 
     await conn.sendMessage(m.chat, { image: buf, caption: `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
-⛓️ ┇ 𝐀𝐈 ﹒ ANIME LISTO
+⛓️ ┇ 𝐀𝐈 ﹒ ${NOMBRE.toUpperCase()} LISTO
 
 ── *📝 DETALLE* ╏ 💜
-👑 ➛ Anime listo
+👑 ➛ ${NOMBRE} listo
 💎 ➛ Peso: ${(buf.length/1024).toFixed(0)} KB
 
 ━━━━━━━━━━━
@@ -114,8 +121,8 @@ let handler = async (m, { conn, text, command }) => {
   }
 }
 
-handler.command = ['toanime', 'anime']
+handler.command = ['toanime', 'anime', 'toghibli', 'ghibli']
 handler.tags = ['ai']
-handler.help = ['toanime']
+handler.help = ['toanime', 'toghibli']
 handler.group = true
 export default handler
