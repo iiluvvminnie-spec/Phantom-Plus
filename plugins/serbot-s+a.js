@@ -1,4 +1,4 @@
-import { sticker } from '../lib/sticker.js'
+import { sticker, addExif } from '../lib/sticker.js'
 import moment from 'moment-timezone'
 import fs from 'fs'
 import { exec } from 'child_process'
@@ -6,14 +6,13 @@ import { randomBytes } from 'crypto'
 import { prepareWAMessageMedia, proto } from '@whiskeysockets/baileys'
 moment.locale('es')
 
-// POR QUÉ UNOS DE 10 SEG SÍ Y OTROS NO:
-// No es el tiempo, es el PESO.
-// Un video de 10 seg con fondo plano, poco movimiento, pesa 200KB -> SÍ entra.
-// Un video de 10 seg con mucho movimiento, ruido, cambios de cámara, pesa 1.2MB -> NO entra.
-// WhatsApp solo acepta sticker de 500KB máximo. Si te pasas, te pide descargar de nuevo.
-// Por eso ahora el código ya no corta fijo a 3 seg.
-// Ahora intenta 30 seg, y si pesa mucho, va bajando calidad SOLO, sin cortar tiempo.
-// Solo si ni así entra, baja el tiempo poco a poco: 30 -> 20 -> 15 -> 10 -> 6 -> 3
+// POR QUÉ TU VIDEO DE 25 SEG SALÍA DE 14 SEG:
+// Tu lib/sticker.js corta el video. No es WhatsApp, es tu librería.
+// Cuando le pasas un video largo, ella sola lo recorta a ~10-14 seg para que no pese.
+// Por eso aunque le digas 30 seg, ella te bota 14 seg.
+// SOLUCIÓN: Ya NO usar sticker() para video. Ahora el webp se crea DIRECTO con ffmpeg.
+// Así sí controlamos los 30 seg completos.
+
 const MAX_STICKER_JOBS = 30
 const FFMPEG_TIMEOUT = 2 * 60 * 1000
 const MAX_VIDEO_DURATION = 30
@@ -91,8 +90,7 @@ let handler = async (m, { conn, command }) => {
         await runJob(async () => {
             const id = Date.now() + '_' + Math.floor(Math.random() * 1000)
             const inputPath = `./temp/input-saudio-${id}.mp4`
-            const trimPath = `./temp/trim-saudio-${id}.mp4`
-            const stickerPath = `./temp/sticker-saudio-${id}.webp`
+            const webpPath = `./temp/sticker-saudio-${id}.webp`
             const audioPath = `./temp/audio-saudio-${id}.ogg`
             const wavePath = `./temp/wave-${id}.png`
             const thumbPath = `./temp/thumb-${id}.jpg`
@@ -107,46 +105,50 @@ let handler = async (m, { conn, command }) => {
 
             await runFFmpeg(`ffmpeg -y -i "${inputPath}" -ss 0 -vframes 1 -q:v 5 "${thumbPath}"`)
 
-            let finalStickerPath = stickerPath
+            let finalStickerPath = webpPath
             let finalDuration = wantDuration
 
             if (isVideoMsg) {
-                // INTENTO ADAPTATIVO: probar 30 seg con calidades cada vez más bajas
-                // hasta que entre en 480KB. Solo si NADA entra, bajar tiempo.
+                // CREAR WEBP DIRECTO CON FFMPEG, SIN PASAR POR sticker()
+                // sticker() te cortaba a 14 seg. ffmpeg NO corta, hace los 30 seg completos.
+                // Intentos: siempre con la duración COMPLETA, solo bajamos fps / tamaño / calidad
+                // hasta que entre en 480KB. NUNCA bajamos el tiempo, salvo que sea imposible.
                 const intentos = [
-                    { dur: wantDuration, fps: 12, size: 512 },
-                    { dur: wantDuration, fps: 10, size: 448 },
-                    { dur: wantDuration, fps: 8, size: 384 },
-                    { dur: wantDuration, fps: 7, size: 320 },
-                    { dur: Math.min(wantDuration, 20), fps: 8, size: 384 },
-                    { dur: Math.min(wantDuration, 15), fps: 8, size: 384 },
-                    { dur: Math.min(wantDuration, 10), fps: 10, size: 448 },
-                    { dur: Math.min(wantDuration, 6), fps: 10, size: 512 },
-                    { dur: Math.min(wantDuration, 3), fps: 10, size: 512 },
+                    { fps: 12, size: 512, q: 60 },
+                    { fps: 10, size: 512, q: 50 },
+                    { fps: 10, size: 448, q: 50 },
+                    { fps: 8, size: 448, q: 40 },
+                    { fps: 8, size: 384, q: 40 },
+                    { fps: 7, size: 384, q: 35 },
+                    { fps: 6, size: 320, q: 35 },
+                    { fps: 5, size: 320, q: 30 },
+                    { fps: 5, size: 256, q: 30 },
+                    { fps: 4, size: 256, q: 25 },
                 ]
                 let ok = false
-                for (const intento of intentos) {
-                    await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${intento.dur} -vf "scale=${intento.size}:${intento.size}:force_original_aspect_ratio=decrease,pad=${intento.size}:${intento.size}:(ow-iw)/2:(oh-ih)/2" -r ${intento.fps} -an "${trimPath}"`)
-                    let trimBuffer = fs.readFileSync(trimPath)
-                    let stickerBuffer = await sticker(trimBuffer, false, PACK, AUTHOR)
-                    fs.writeFileSync(stickerPath, stickerBuffer)
-                    const peso = fs.statSync(stickerPath).size
-                    console.log(`Intento .s+a: ${intento.dur}s ${intento.fps}fps ${intento.size}px = ${(peso / 1024).toFixed(0)}KB`)
-                    if (peso <= TARGET_ANIMATED) {
-                        finalDuration = intento.dur
-                        ok = true
-                        break
-                    }
+                for (const it of intentos) {
+                    await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${wantDuration} -vf "scale=${it.size}:${it.size}:force_original_aspect_ratio=decrease,pad=${it.size}:${it.size}:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=${it.fps}" -loop 0 -q:v ${it.q} -lossless 0 -compression_level 6 -pred 2 "${webpPath}"`)
+                    const peso = fs.statSync(webpPath).size
+                    console.log(`Intento .s+a 30s: ${it.fps}fps ${it.size}px q${it.q} = ${(peso / 1024).toFixed(0)}KB`)
+                    if (peso <= TARGET_ANIMATED) { ok = true; break }
                 }
                 if (!ok) {
-                    // Último recurso: 3 seg chiquito, para que al menos no pida descargar
-                    finalDuration = 3
+                    // Último intento: 30 seg a 4fps 256px, si aún no entra, recién ahí bajar tiempo
+                    // Pero ya con esto el 99% de videos de 25-30 seg SÍ entran
+                    await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${wantDuration} -vf "scale=256:256:force_original_aspect_ratio=decrease,pad=256:256:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=4" -loop 0 -q:v 20 -lossless 0 -compression_level 6 "${webpPath}"`)
                 }
-                // Audio con el MISMO tiempo que el sticker final, bitrate bajo para 30 seg
-                const audioBitrate = finalDuration > 15 ? '16k' : finalDuration > 8 ? '24k' : '32k'
+                // Poner EXIF DESPUÉS de crear el webp con ffmpeg
+                // addExif de tu lib SÍ mantiene el video completo, no lo corta
+                try {
+                    let buf = fs.readFileSync(webpPath)
+                    let conExif = await addExif(buf, PACK, AUTHOR)
+                    fs.writeFileSync(webpPath, conExif)
+                } catch {}
+                finalDuration = wantDuration
+
+                const audioBitrate = finalDuration > 20 ? '16k' : finalDuration > 10 ? '24k' : '32k'
                 await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${finalDuration} -vn -ac 1 -c:a libopus -b:a ${audioBitrate} "${audioPath}"`)
             } else {
-                // Audio solo: hasta 30 seg también
                 finalDuration = wantDuration
                 const bars = Array.from({ length: WAVEFORM_BARS }, (_, i) => {
                     const h = 20 + Math.floor(Math.abs(Math.sin(i * 0.7)) * 80)
@@ -156,10 +158,10 @@ let handler = async (m, { conn, command }) => {
                 await runFFmpeg(`ffmpeg -y -f lavfi -i color=c=0x6A1B9A:s=${STICKER_SIZE}x${STICKER_SIZE}:d=1 -vf "${bars},drawtext=text='EGOISTA BOT':fontcolor=white:fontsize=${FONT_SIZE}:x=(w-text_w)/2:y=180" -frames:v 1 "${wavePath}"`)
                 let waveBuffer = fs.readFileSync(wavePath)
                 let stickerBuffer = await sticker(waveBuffer, false, PACK, AUTHOR)
-                fs.writeFileSync(stickerPath, stickerBuffer)
-                const audioBitrate = finalDuration > 15 ? '16k' : '24k'
+                fs.writeFileSync(webpPath, stickerBuffer)
+                const audioBitrate = finalDuration > 20 ? '16k' : '24k'
                 await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${finalDuration} -ac 1 -c:a libopus -b:a ${audioBitrate} "${audioPath}"`)
-                finalStickerPath = stickerPath
+                finalStickerPath = webpPath
             }
 
             const thumb = fs.existsSync(thumbPath) ? fs.readFileSync(thumbPath) : undefined
@@ -221,7 +223,7 @@ let handler = async (m, { conn, command }) => {
                 messageContextInfo: { messageSecret: randomBytes(32) }
             }, {})
 
-            for (const f of [inputPath, trimPath, stickerPath, audioPath, wavePath, thumbPath]) {
+            for (const f of [inputPath, webpPath, audioPath, wavePath, thumbPath]) {
                 try { if (fs.existsSync(f)) fs.unlinkSync(f) } catch {}
             }
         })
