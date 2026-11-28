@@ -11,7 +11,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     let mime = (q.msg || q).mimetype || ''
 
     if (!q.msg?.audioMessage && !q.msg?.pttMessage && !/audio/.test(mime)) {
-        return m.reply(`❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+        return m.reply(`💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐀𝐔𝐃𝐈𝐎 ﹒ EFECTOS
 ꒰ ◞⁺⊹ ．${fecha}
@@ -20,18 +20,19 @@ let handler = async (m, { conn, usedPrefix, command }) => {
 ⚡ ࣪ ꕀ.${command} ˚. ᵎᵎ
 > Responde a una nota de voz pe
 
-.⃟𖥔 ݁. 𖦹˙— \`\`EFECTOS\`\` 👻 —˙𖦹.꒷
+.⃟𖥔 ݁. 𖦹˙— \`\`EFECTOS\`\` 👑 —˙𖦹.꒷
 
-── *❄️ DISPONIBLES* ╏ ⛓️
+── *💜 DISPONIBLES* ╏ ⛓️
 🎧 ➛ bass, blown, deep, earrape
 🎧 ➛ fast, fat, nightcore, reverse
 🎧 ➛ robot, slow, chipmunk, grave
 🎧 ➛ agudo, vibrato
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`)
     }
 
@@ -56,9 +57,9 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     }
 
     try {
-        await conn.sendMessage(m.chat, { react: { text: '❄️', key: m.key } })
+        await conn.sendMessage(m.chat, { react: { text: '💜', key: m.key } })
         let audio = await q.download()
-        if (!audio) return m.reply(`❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n❌ Audio no disponible, reenvíalo pe\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`)
+        if (!audio) return m.reply(`💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n❌ Audio no disponible, reenvíalo pe\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`)
 
         let tmp = tmpdir()
         let name = Date.now()
@@ -79,16 +80,16 @@ let handler = async (m, { conn, usedPrefix, command }) => {
             audio: out, 
             mimetype: 'audio/mpeg',
             ptt: false,
-            fileName: `PHANTOM_${effect}_FROST.mp3`
+            fileName: `EGOISTA_${effect}.mp3`
         }, { quoted: m })
 
         try { fs.unlinkSync(input) } catch {}
         try { fs.unlinkSync(output) } catch {}
-        await conn.sendMessage(m.chat, { react: { text: '❄️', key: m.key } })
+        await conn.sendMessage(m.chat, { react: { text: '💜', key: m.key } })
 
     } catch (e) {
         console.log(e)
-        m.reply(`❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n❌ Error PHANTOM PLUS: ${e.message.slice(0,400)}\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`)
+        m.reply(`💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n❌ Error EGOÍSTA BOT: ${e.message.slice(0,400)}\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`)
     }
 }
 
