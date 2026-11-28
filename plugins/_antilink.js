@@ -2,62 +2,68 @@ const linkRegex = /chat\.whatsapp\.com\/(?:invite\/)?([0-9A-Za-z]{20,24})/i
 const channelLinkRegex = /whatsapp\.com\/channel\/([0-9A-Za-z]{20,30})/i
 
 const handler = async (m, { conn, args, isAdmin, isOwner }) => {
-    if (!isAdmin &&!isOwner) throw "❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗜𝗔 𓆪 ⚡\n\n⛓️ Solo los admins pueden usar este comando"
+    if (!isAdmin &&!isOwner) throw "💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n⛓️ Solo los admins pueden usar este comando"
 
     let chat = global.db.data.chats[m.chat]
     if (!chat) global.db.data.chats[m.chat] = {}
 
     if (/on/i.test(args[0])) {
         chat.antiLink = true
-        await conn.reply(m.chat, `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗜𝗔 𓆪 ⚡
+        await conn.reply(m.chat, `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐀𝐍𝐓𝐈-𝐋𝐈𝐍𝐊 ﹒ 𝐎𝐍
 ꒰ ◞⁺⊹ ．Activado
 
 .⃟𖥔 ݁. 𖦹˙— \`\`PROTECCIÓN\`\` 💎 —˙𖦹.꒷
 
-── *📊 ESTADO* ╏ ❄️
+── *📊 ESTADO* ╏ 💜
 ✅ ➛ Anti-Link: *Activado*
-👻 ➛ Los enlaces serán eliminados
+👑 ➛ Los enlaces serán eliminados
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM IA - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`, m)
     } else if (/off/i.test(args[0])) {
         chat.antiLink = false
-        await conn.reply(m.chat, `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗜𝗔 𓆪 ⚡
+        await conn.reply(m.chat, `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐀𝐍𝐓𝐈-𝐋𝐈𝐍𝐊 ﹒ 𝐎𝐅𝐅
 ꒰ ◞⁺⊹ ．Desactivado
 
 .⃟𖥔 ݁. 𖦹˙— \`\`PROTECCIÓN\`\` ⚡ —˙𖦹.꒷
 
-── *📊 ESTADO* ╏ ❄️
+── *📊 ESTADO* ╏ 💜
 ❌ ➛ Anti-Link: *Desactivado*
-🦂 ➛ Los enlaces están permitidos
+⛓️ ➛ Los enlaces están permitidos
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM IA - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`, m)
     } else {
-        await conn.reply(m.chat, `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗜𝗔 𓆪 ⚡
+        await conn.reply(m.chat, `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐀𝐍𝐓𝐈-𝐋𝐈𝐍𝐊 ﹒ 𝐔𝐒𝐎
 
   ꒱ ׁ. ᘏ 𝗖𝗢𝗠𝗔𝗡𝗗𝗢 ׅ 𝆬 ָ֢ ෆ
-⚡ ࣪ ꕀ.antilink on/off ˚. ᵎᵎ
+💜 ࣪ ꕀ.antilink on/off ˚. ᵎᵎ
 
 .⃟𖥔 ݁. 𖦹˙— \`\`USO\`\` 💎 —˙𖦹.꒷
 
-── *📖 EJEMPLO* ╏ ❄️
-👻 ➛.antilink on
-👻 ➛.antilink off
+── *📖 EJEMPLO* ╏ 💜
+👑 ➛.antilink on
+👑 ➛.antilink off
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM IA - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`, m)
     }
 }
@@ -88,17 +94,19 @@ handler.before = async function (m, { conn, isAdmin, isBotAdmin }) {
         await conn.sendMessage(m.chat, { delete: m.key })
         await conn.reply(
             m.chat,
-            `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗜𝗔 𓆪 ⚡
+            `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ *Enlace prohibido detectado*
-🦂 @${m.sender.split('@')[0]} intentó enviar un enlace prohibido
+⛓️ @${m.sender.split('@')[0]} intentó enviar un enlace prohibido
 
 ⚡ *Acción: Eliminado del grupo*
-❄️ No se permiten enlaces en PHANTOM
+💜 No se permiten enlaces en EGOÍSTA BOT
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM IA - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`,
             m,
             { mentions: [m.sender] }
