@@ -1,4 +1,4 @@
-import { sticker, addExif } from '../lib/sticker.js'
+import { sticker } from '../lib/sticker.js'
 import moment from 'moment-timezone'
 import fs from 'fs'
 import { exec } from 'child_process'
@@ -21,7 +21,6 @@ let handler = async (m, { conn, command }) => {
         if (!fs.existsSync('./temp')) fs.mkdirSync('./temp', { recursive: true })
         if (!fs.existsSync('./src')) fs.mkdirSync('./src', { recursive: true })
 
-        // Acepta respondiendo O mandando video con leyenda .saudio
         let q = m.quoted ? m.quoted : m
         const hasMedia = (obj) => {
             if (!obj) return false
@@ -64,28 +63,15 @@ let handler = async (m, { conn, command }) => {
         let stickerPath = './src/Ex.webp'
         let audioFilePath = null
 
-        const ponerExif = async (path) => {
-            try {
-                let buf = fs.readFileSync(path)
-                let conExif = await addExif(buf, PACK, AUTHOR)
-                fs.writeFileSync(path, conExif)
-            } catch {}
-            return path
-        }
-        const comprimir = async (inputPath, outputPath) => {
-            let size = fs.statSync(inputPath).size
-            if (size <= 450 * 1024) return inputPath
-            await new Promise((res) => {
-                exec(`ffmpeg -y -i ${inputPath} -vf "scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=10" -loop 0 -q:v 70 -lossless 0 -compression_level 6 ${outputPath}`, () => res())
-            })
-            return outputPath
-        }
-
         if (isVideoMsg) {
+            // FIX CONTENIDO NO APARECE: antes comprimíamos con ffmpeg y le volvíamos a poner EXIF
+            // Eso ROMPE el webp animado, por eso se escuchaba pero no se veía nada.
+            // Ahora usamos DIRECTO lo que bota tu lib/sticker.js, que ya viene 512x512 y con EXIF.
+            // NO comprimir, NO re-poner EXIF.
             let stickerBuffer = await sticker(mediaBuffer, false, PACK, AUTHOR)
             fs.writeFileSync('./temp/sticker-saudio.webp', stickerBuffer)
-            stickerPath = await comprimir('./temp/sticker-saudio.webp', './temp/sticker-saudio-min.webp')
-            stickerPath = await ponerExif(stickerPath)
+            stickerPath = './temp/sticker-saudio.webp'
+
             await new Promise((res, rej) => {
                 exec(`ffmpeg -y -i ./temp/input-saudio.mp4 -t 6 -vn -ac 1 -c:a libopus -b:a 32k ./temp/audio-saudio.ogg`, (e) => e ? rej(e) : res())
             })
@@ -98,8 +84,8 @@ let handler = async (m, { conn, command }) => {
                 })
                 audioFilePath = './temp/audio-saudio2.ogg'
             } catch { audioFilePath = './temp/audio-saudio.ogg' }
+            // Audio solo: usar Ex.webp TAL CUAL, sin tocarlo
             stickerPath = './src/Ex.webp'
-            stickerPath = await ponerExif(stickerPath)
         }
 
         const p = await prepareWAMessageMedia(
@@ -112,10 +98,6 @@ let handler = async (m, { conn, command }) => {
         )
         const realAudioMessage = audioUp.audioMessage
 
-        // FIX NO HAY SONIDO: tu código viejo hacía const M = p.constructor
-        // Eso da Object, NO el proto de Baileys, por eso el parche nunca se aplicaba
-        // y WhatsApp recibía solo el sticker sin audio.
-        // Ahora parchamos el proto REAL:
         const M = proto.Message
         const StickerProto = proto.Message.StickerMessage
         const AudioProto = proto.Message.AudioMessage
@@ -157,7 +139,6 @@ let handler = async (m, { conn, command }) => {
         stickerMsg.isLottie = false
         stickerMsg.audioMessage = realAudioMessage
 
-        // FIX: no usar __proto__: p, eso rompía la estructura
         await conn.relayMessage(m.chat, {
             audioStickerMessage: { message: { stickerMessage: stickerMsg } },
             messageContextInfo: { messageSecret: randomBytes(32) }
