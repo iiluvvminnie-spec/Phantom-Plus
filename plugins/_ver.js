@@ -1,5 +1,6 @@
 import moment from 'moment-timezone'
 moment.locale('es')
+import { downloadContentFromMessage } from '@whiskeysockets/baileys'
 
 let handler = async (m, { conn }) => {
 const fecha = moment.tz('America/Lima').format('DD/MM/YYYY hh:mm:ss a')
@@ -21,32 +22,32 @@ ${footer}`, m)
 }
 
 try {
-    // ✅ FIX 1: Detectar viewOnce + viewOnceV2 + desempaquetar
-    let q = m.quoted
-    let msg = q.message || q.msg || {}
-    // El citado puede venir como viewOnceMessage / viewOnceMessageV2
-    let inner = msg.viewOnceMessage?.message || msg.viewOnceMessageV2?.message || msg
-    let innerType = Object.keys(inner)[0] || '' // imageMessage / videoMessage / audioMessage
-    let isViewOnce = !!(msg.viewOnceMessage || msg.viewOnceMessageV2 || q.viewOnce || q.viewOnceV2)
+    // ✅ 1. Sacar el mensaje ORIGINAL citado, no el simplificado
+    let ctx = m.message?.extendedTextMessage?.contextInfo || m.message?.extendedTextMessage?.contextInfo
+    let quotedMsg = ctx?.quotedMessage
+    if (!quotedMsg) throw new Error('No pude leer el citado, responde de nuevo al ViewOnce')
+
+    // ✅ 2. Desempaquetar viewOnce / viewOnceV2 / viewOnceV2Extension
+    let inner = quotedMsg.viewOnceMessage?.message || quotedMsg.viewOnceMessageV2?.message || quotedMsg.viewOnceMessageV2Extension?.message || quotedMsg
+    let innerType = Object.keys(inner)[0] || ''
+    let isViewOnce = !!(quotedMsg.viewOnceMessage || quotedMsg.viewOnceMessageV2 || quotedMsg.viewOnceMessageV2Extension)
 
     if (!isViewOnce) {
-      return conn.reply(m.chat, `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
-
-⛓️ ┇ 𝐄𝐑𝐑𝐎𝐑 ﹒ VER
-꒰ ◞⁺⊹ ．${fecha}
-
-.⃟𖥔 ݁. 𖦹˙— \`\`ERROR\`\` ❌ —˙𖦹.꒷
-
-── *📝 AVISO* ╏ 💜
-❌ ➛ El mensaje no es ViewOnce
-💜 ➛ EGOÍSTA BOT dice: "Eso no se borra solo"
-
-${footer}`, m)
+      return conn.reply(m.chat, `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n❌ ➛ El mensaje no es ViewOnce\n💜 ➛ EGOÍSTA BOT dice: "Eso no se borra solo"\n\n${footer}`, m)
     }
 
-    // ✅ FIX 2: Descargar el buffer real del viewOnce
-    let buffer = await q.download()
-    if (!buffer || !buffer.length) throw new Error('No se pudo descargar, ya expiró o fue eliminado')
+    // ✅ 3. Descargar con downloadContentFromMessage - ESTE es el que sí funciona para ViewOnce
+    let media = inner[innerType]
+    let type = innerType.replace('Message', '') // image / video / audio
+    if (type === 'image') type = 'image'
+    if (type === 'video') type = 'video'
+    if (type === 'audio') type = 'audio'
+
+    let stream = await downloadContentFromMessage(media, type)
+    let buffer = Buffer.alloc(0)
+    for await (let chunk of stream) buffer = Buffer.concat([buffer, chunk])
+
+    if (!buffer.length) throw new Error('Buffer vacío - WhatsApp no entregó el archivo')
 
     let ok = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
@@ -62,23 +63,20 @@ ${footer}`, m)
 
 ${footer}`
 
-    let caption = inner[innerType]?.caption || ok
+    let caption = media?.caption || ok
 
-    // ✅ FIX 3: Mandar con el tipo REAL, no con sendFile + .jpg
     if (innerType === 'imageMessage') {
-        await conn.sendMessage(m.chat, { image: buffer, caption: caption, mimetype: 'image/jpeg' }, { quoted: m })
+        await conn.sendMessage(m.chat, { image: buffer, caption, mimetype: 'image/jpeg' }, { quoted: m })
     } else if (innerType === 'videoMessage') {
-        await conn.sendMessage(m.chat, { video: buffer, caption: caption, mimetype: 'video/mp4' }, { quoted: m })
+        await conn.sendMessage(m.chat, { video: buffer, caption, mimetype: 'video/mp4' }, { quoted: m })
     } else if (innerType === 'audioMessage') {
         await conn.sendMessage(m.chat, { audio: buffer, mimetype: 'audio/mp4', ptt: false }, { quoted: m })
-        // Texto aparte porque el audio no lleva caption
         await conn.reply(m.chat, ok, m)
     } else {
-        // Fallback: si no detecta tipo, manda según mime del citado
-        let mime = q.mimetype || ''
-        if (mime.startsWith('video')) await conn.sendMessage(m.chat, { video: buffer, caption: caption, mimetype: 'video/mp4' }, { quoted: m })
-        else if (mime.startsWith('audio')) await conn.sendMessage(m.chat, { audio: buffer, mimetype: 'audio/mp4' }, { quoted: m })
-        else await conn.sendMessage(m.chat, { image: buffer, caption: caption, mimetype: 'image/jpeg' }, { quoted: m })
+        // Fallback por mimetype
+        if (media?.mimetype?.startsWith('video')) await conn.sendMessage(m.chat, { video: buffer, caption, mimetype: 'video/mp4' }, { quoted: m })
+        else if (media?.mimetype?.startsWith('audio')) await conn.sendMessage(m.chat, { audio: buffer, mimetype: 'audio/mp4' }, { quoted: m })
+        else await conn.sendMessage(m.chat, { image: buffer, caption, mimetype: 'image/jpeg' }, { quoted: m })
     }
 
 } catch (e) {
@@ -92,7 +90,7 @@ ${footer}`
 
 ── *📝 AVISO* ╏ 💜
 ❌ ➛ ${e.message}
-💜 ➛ Si ya lo abriste antes, WhatsApp ya lo borró
+💜 ➛ Si el error sigue, es que WhatsApp ya marcó el ViewOnce como visto en otro dispositivo
 
 ${footer}`, m)
 }
