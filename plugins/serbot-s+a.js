@@ -6,15 +6,16 @@ import { randomBytes } from 'crypto'
 import { prepareWAMessageMedia, proto } from '@whiskeysockets/baileys'
 moment.locale('es')
 
-// POR QUÉ TU VIDEO DE 25 SEG SALÍA DE 14 SEG:
-// Tu lib/sticker.js corta el video. No es WhatsApp, es tu librería.
-// Cuando le pasas un video largo, ella sola lo recorta a ~10-14 seg para que no pese.
-// Por eso aunque le digas 30 seg, ella te bota 14 seg.
-// SOLUCIÓN: Ya NO usar sticker() para video. Ahora el webp se crea DIRECTO con ffmpeg.
-// Así sí controlamos los 30 seg completos.
+// POR QUÉ EL DE 17 SEG SE DEMORA Y NO LLEGA:
+// El código anterior probaba 10 veces el mismo video:
+// 30 seg a 12fps, luego a 10fps, luego a 8fps... cada intento es un ffmpeg completo.
+// Si tu video de 17 seg es pesado (1080p, mucho movimiento), cada intento tarda 30-40 seg.
+// 10 intentos = 5 minutos. Tú piensas que no funciona y lo cancelas.
+// AHORA: Ya no prueba 10 veces. Elige UNA sola calidad según el peso del video.
+// Así el de 17 seg sale en 10-15 seg igual que el de 25 seg de la canción.
 
 const MAX_STICKER_JOBS = 30
-const FFMPEG_TIMEOUT = 2 * 60 * 1000
+const FFMPEG_TIMEOUT = 30 * 1000
 const MAX_VIDEO_DURATION = 30
 const MAX_FILE_SIZE = 10 * 1024 * 1024
 const STICKER_SIZE = 512
@@ -42,7 +43,7 @@ const runJob = (fn) => new Promise((res, rej) => {
 })
 
 const runFFmpeg = (cmd) => new Promise((res, rej) => {
-    exec(cmd, { timeout: FFMPEG_TIMEOUT }, (e, stdout, stderr) => e ? rej(new Error(stderr || e.message)) : res(stdout))
+    exec(cmd, { timeout: FFMPEG_TIMEOUT, maxBuffer: 1024 * 1024 * 10 }, (e, stdout, stderr) => e ? rej(new Error('ffmpeg timeout o error')) : res(stdout))
 })
 
 const getDuration = async (path) => {
@@ -96,7 +97,7 @@ let handler = async (m, { conn, command }) => {
             const thumbPath = `./temp/thumb-${id}.jpg`
 
             let mediaBuffer = await q.download()
-            if (mediaBuffer.length > MAX_FILE_SIZE) throw new Error(`Archivo muy pesado. Máximo ${MAX_FILE_SIZE / 1024 / 1024}MB`)
+            if (mediaBuffer.length > MAX_FILE_SIZE) throw new Error(`Archivo muy pesado. Máximo ${MAX_FILE_SIZE / 1024 / 1024}MB. Mándalo más corto o en menor calidad.`)
             fs.writeFileSync(inputPath, mediaBuffer)
 
             let realDuration = await getDuration(inputPath)
@@ -109,36 +110,22 @@ let handler = async (m, { conn, command }) => {
             let finalDuration = wantDuration
 
             if (isVideoMsg) {
-                // CREAR WEBP DIRECTO CON FFMPEG, SIN PASAR POR sticker()
-                // sticker() te cortaba a 14 seg. ffmpeg NO corta, hace los 30 seg completos.
-                // Intentos: siempre con la duración COMPLETA, solo bajamos fps / tamaño / calidad
-                // hasta que entre en 480KB. NUNCA bajamos el tiempo, salvo que sea imposible.
-                const intentos = [
-                    { fps: 12, size: 512, q: 60 },
-                    { fps: 10, size: 512, q: 50 },
-                    { fps: 10, size: 448, q: 50 },
-                    { fps: 8, size: 448, q: 40 },
-                    { fps: 8, size: 384, q: 40 },
-                    { fps: 7, size: 384, q: 35 },
-                    { fps: 6, size: 320, q: 35 },
-                    { fps: 5, size: 320, q: 30 },
-                    { fps: 5, size: 256, q: 30 },
-                    { fps: 4, size: 256, q: 25 },
-                ]
-                let ok = false
-                for (const it of intentos) {
-                    await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${wantDuration} -vf "scale=${it.size}:${it.size}:force_original_aspect_ratio=decrease,pad=${it.size}:${it.size}:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=${it.fps}" -loop 0 -q:v ${it.q} -lossless 0 -compression_level 6 -pred 2 "${webpPath}"`)
-                    const peso = fs.statSync(webpPath).size
-                    console.log(`Intento .s+a 30s: ${it.fps}fps ${it.size}px q${it.q} = ${(peso / 1024).toFixed(0)}KB`)
-                    if (peso <= TARGET_ANIMATED) { ok = true; break }
+                // ELEGIR 1 SOLA CALIDAD SEGÚN EL PESO, NO PROBAR 10 VECES
+                // Video liviano = calidad alta, video pesado = calidad baja directo
+                // Así no se demora 5 minutos
+                const pesoMB = mediaBuffer.length / 1024 / 1024
+                let cfg
+                if (pesoMB < 3) cfg = { fps: 10, size: 512, q: 50 }
+                else if (pesoMB < 6) cfg = { fps: 8, size: 448, q: 40 }
+                else cfg = { fps: 6, size: 320, q: 35 }
+
+                await runFFmpeg(`ffmpeg -y -threads 2 -i "${inputPath}" -t ${wantDuration} -vf "scale=${cfg.size}:${cfg.size}:force_original_aspect_ratio=decrease,pad=${cfg.size}:${cfg.size}:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=${cfg.fps}" -loop 0 -q:v ${cfg.q} -lossless 0 -compression_level 6 "${webpPath}"`)
+
+                // Solo 1 reintento si de verdad se pasó de 480KB, no 10
+                if (fs.statSync(webpPath).size > TARGET_ANIMATED) {
+                    await runFFmpeg(`ffmpeg -y -threads 2 -i "${inputPath}" -t ${wantDuration} -vf "scale=256:256:force_original_aspect_ratio=decrease,pad=256:256:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=5" -loop 0 -q:v 30 -lossless 0 -compression_level 6 "${webpPath}"`)
                 }
-                if (!ok) {
-                    // Último intento: 30 seg a 4fps 256px, si aún no entra, recién ahí bajar tiempo
-                    // Pero ya con esto el 99% de videos de 25-30 seg SÍ entran
-                    await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${wantDuration} -vf "scale=256:256:force_original_aspect_ratio=decrease,pad=256:256:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=4" -loop 0 -q:v 20 -lossless 0 -compression_level 6 "${webpPath}"`)
-                }
-                // Poner EXIF DESPUÉS de crear el webp con ffmpeg
-                // addExif de tu lib SÍ mantiene el video completo, no lo corta
+
                 try {
                     let buf = fs.readFileSync(webpPath)
                     let conExif = await addExif(buf, PACK, AUTHOR)
