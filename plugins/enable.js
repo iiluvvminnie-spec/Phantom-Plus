@@ -1,8 +1,8 @@
 import moment from 'moment-timezone'
 moment.locale('es')
 
-// ✅ FOTO DE MENÚ PHANTOM PLUS
-const menuImg = 'https://files.evogb.win/9BFoEi.jpg'
+// ✅ FOTO DE MENÚ EGOÍSTA BOT - TU IMAGEN NUEVA
+const menuImg = 'https://files.evogb.win/pq9scK.jpg'
 
 let handler = async (m, { conn, command, args, isOwner, isAdmin, isROwner }) => {
   const fecha = moment.tz('America/Lima').format('DD/MM/YYYY hh:mm:ss a')
@@ -26,16 +26,16 @@ let handler = async (m, { conn, command, args, isOwner, isAdmin, isROwner }) => 
 
   if (!args[0]) {
     await react('❌')
-    let error = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    let error = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐂𝐎𝐍𝐅𝐈𝐆𝐔𝐑𝐀𝐂𝐈𝐎𝐍 ﹒ ON/OFF
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`ERROR\`\` ❌ —˙𖦹.꒷
 
-── *📝 AVISO* ╏ ❄️
+── *📝 AVISO* ╏ 💜
 ❌ ➛ Falta activar o desactivar
-👻 ➛ PHANTOM PLUS dice: pon on o off pe
+👑 ➛ EGOÍSTA BOT dice: pon on o off pe
 
 ── *💡 USO* ╏ ⛓️
 ➛.welcome on / off
@@ -44,9 +44,10 @@ let handler = async (m, { conn, command, args, isOwner, isAdmin, isROwner }) => 
 ➛.detect on / off
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
     return sendMenu(error)
   }
@@ -101,47 +102,49 @@ let handler = async (m, { conn, command, args, isOwner, isAdmin, isROwner }) => 
   }
 
   if (fail) {
-    let lock = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    let lock = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐀𝐂𝐂𝐄𝐒𝐎 𝐃𝐄𝐍𝐄𝐆𝐀𝐃𝐎 ﹒ ${type.toUpperCase()}
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`ERROR\`\` 🔒 —˙𖦹.꒷
 
-── *📝 AVISO* ╏ ❄️
+── *📝 AVISO* ╏ 💜
 🔒 ➛ No tienes permisos para esto
-👻 ➛ PHANTOM PLUS: solo admins pueden tocar esto
+👑 ➛ EGOÍSTA BOT: solo admins pueden tocar esto
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
     return sendMenu(lock)
   }
 
-  await react(isEnable? '❄️' : '🔴')
+  await react(isEnable? '💜' : '🔴')
 
   let estadoTexto = isEnable? 'Activado' : 'Desactivado'
-  let estadoEmoji = isEnable? '❄️' : '🔴'
+  let estadoEmoji = isEnable? '💜' : '🔴'
 
-  let statusTxt = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+  let statusTxt = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐂𝐎𝐍𝐅𝐈𝐆𝐔𝐑𝐀𝐂𝐈𝐎𝐍 ﹒ ${type.toUpperCase()}
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`ACTUALIZADO\`\` ⚙️ —˙𖦹.꒷
 
-── *📊 ESTADO* ╏ ❄️
+── *📊 ESTADO* ╏ 💜
 ⚙️ ➛ Función: *${type}*
 ${estadoEmoji} ➛ Estado: *${estadoTexto}*
 👑 ➛ Por: @${m.sender.split('@')[0]}
-👻 ➛ PHANTOM PLUS ${isEnable? 'aprobó ❄️' : 'lo apagó 🔴'}
+👑 ➛ EGOÍSTA BOT ${isEnable? 'aprobó 💜' : 'lo apagó 🔴'}
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
 
   await sendMenu(statusTxt)
