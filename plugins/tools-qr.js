@@ -7,30 +7,54 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     const head = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n꒰ ◞⁺⊹ ．${fecha}\n`
     const foot = `\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`
 
-    // Ahora agarra texto del mensaje citado también
-    let txt = text || m.quoted?.text || m.quoted?.caption || ''
+    // 1. Agarra texto del comando o del mensaje citado
+    let txt = (text || m.quoted?.text || m.quoted?.caption || '').trim()
 
-    // Si el citado tiene un link, lo extrae aunque tenga texto alrededor
-    let link = txt.match(/https?:\/\/[^\s]+/i)
-    if (link) txt = link[0]
+    // 2. Extrae SOLO el link, aunque venga con texto alrededor
+    let linkMatch = txt.match(/https?:\/\/[^\s]+/i)
+    let contenido = linkMatch ? linkMatch[0].replace(/[.,)\]]+$/, '') : txt
 
-    if (!txt) {
-        return m.reply(head + `\n⤷ ┇ 𝐐𝐑 ﹒ USO ：✿ 。\n\n❌ Escribe el texto o link para el QR\n\n💡 Ejemplo:\n*${usedPrefix + command} EGOÍSTA BOT*\n*${usedPrefix + command} https://youtube.com/...*\n\n💡 También puedes *responder* a un mensaje con un link de YT / TikTok / FB / IG y poner *${usedPrefix + command}*` + foot)
+    if (!contenido) {
+        return m.reply(head + `\n⤷ ┇ 𝐐𝐑 ﹒ USO ：✿ 。\n\n❌ Manda un link o texto\n\n💡 Ejemplo:\n*${usedPrefix + command} https://youtube.com/...*\n*${usedPrefix + command} https://tiktok.com/...*\n\n💡 También puedes *responder* a un mensaje con link y poner *${usedPrefix + command}*` + foot)
+    }
+
+    // 3. Detecta plataforma para el caption
+    let plataforma = '🔗 LINK'
+    if (/youtu\.?be/i.test(contenido)) plataforma = '▶️ YOUTUBE'
+    else if (/tiktok/i.test(contenido)) plataforma = '🎵 TIKTOK'
+    else if (/instagram/i.test(contenido)) plataforma = '📸 INSTAGRAM'
+    else if (/facebook|fb\.watch/i.test(contenido)) plataforma = '💙 FACEBOOK'
+    else if (/whatsapp|wa\.me/i.test(contenido)) plataforma = '💚 WHATSAPP'
+    else if (/x\.com|twitter/i.test(contenido)) plataforma = '𝕏 TWITTER / X'
+    else if (/spotify/i.test(contenido)) plataforma = '🎧 SPOTIFY'
+    else if (/t\.me|telegram/i.test(contenido)) plataforma = '✈️ TELEGRAM'
+
+    // 4. Si es link sin https, se lo agrega para que sí redireccione
+    let esLink = /^https?:\/\//i.test(contenido)
+    if (!esLink && /^(www\.|youtu\.be|tiktok\.com|instagram\.com|facebook\.com)/i.test(contenido)) {
+        contenido = 'https://' + contenido
+        esLink = true
     }
 
     try {
         await conn.sendMessage(m.chat, { react: { text: '⏳', key: m.key } })
 
-        let api = `https://api-faa.my.id/faa/qr-create?text=${encodeURIComponent(txt)}`
+        // API principal
+        let api = `https://api-faa.my.id/faa/qr-create?text=${encodeURIComponent(contenido)}`
         let res = await fetch(api)
-        if (!res.ok) throw new Error('API no responde')
-
-        let buffer = Buffer.from(await res.arrayBuffer())
+        let buffer
+        if (res.ok) {
+            buffer = Buffer.from(await res.arrayBuffer())
+        } else {
+            // Respaldo si la principal se cae
+            let res2 = await fetch(`https://api.qrserver.com/v1/create-qr-code/?size=512x512&data=${encodeURIComponent(contenido)}`)
+            buffer = Buffer.from(await res2.arrayBuffer())
+        }
 
         await conn.sendMessage(m.chat, { react: { text: '💜', key: m.key } })
         await conn.sendMessage(m.chat, {
             image: buffer,
-            caption: head + `\n⤷ ┇ 𝐐𝐑 ﹒ GENERADO ：✿ 。\n\n📝 *Texto:* ${txt}\n\n✅ Escanea el código para abrirlo` + foot
+            caption: head + `\n⤷ ┇ 𝐐𝐑 ﹒ GENERADO ：✿ 。\n\n${plataforma}\n📝 *Contenido:* ${contenido}\n\n${esLink ? '✅ *Escanea y te llevará directo al link*' : '✅ Escanea para ver el texto'}` + foot
         }, { quoted: m })
 
     } catch (e) {
