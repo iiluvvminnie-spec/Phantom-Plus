@@ -8,41 +8,42 @@ const react = async (conn, m, text) => {
 
 var handler = async (m, { conn, args }) => {
   const fecha = moment.tz('America/Lima').format('DD/MM/YYYY hh:mm:ss a')
-  const ownerNum = global.owner?.[0]?.[0] || '51927174369'
+  const ownerNum = global.owner?.[0]?.[0] || '51916441521'
 
   if (!args[0]) {
-    let menuUso = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    let menuUso = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐃𝐄𝐒𝐂𝐀𝐑𝐆𝐀𝐒 ﹒ TIKTOK
 ꒰ ◞⁺⊹ ．${fecha}
 
   ꒱ ׁ. ᘏ 𝗖𝗢𝗠𝗔𝗡𝗗𝗢 ׅ 𝆬 ָ֢ ෆ
 📱 ࣪ ꕀ.tiktok ˚. ᵎᵎ
-> *"Bajando videos con el sistema PHANTOM PLUS"*
+> *"Bajando videos con el sistema EGOÍSTA BOT"*
 
 .⃟𖥔 ݁. 𖦹˙— \`\`DESCARGAS\`\` 📥 —˙𖦹.꒷
 
-── *📝 DESCRIPCIÓN* ╏ ❄️
+── *📝 DESCRIPCIÓN* ╏ 💜
 📱 ➛ Descarga videos de TikTok sin marca de agua
 📱 ➛ Con botones interactivos
-👻 ➛ PHANTOM PLUS procesando TikTok
+👑 ➛ EGOÍSTA BOT procesando TikTok
 
 ── *📖 USO* ╏ ⛓️
 ➛.*tiktok* <link de tiktok>
 ➛.*tt* <link de tiktok>
 
-── *💡 EJEMPLO* ╏ ❄️
+── *💡 EJEMPLO* ╏ 💜
 ➛ https://vm.tiktok.com/ZMkcmTCa6/
 
-── *🔗 SOPORTE* ╏ ❄️
+── *🔗 SOPORTE* ╏ 💜
 📱 ➛ vm.tiktok.com
 📱 ➛ vt.tiktok.com
 📱 ➛ www.tiktok.com
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━
 *Owner*: @${ownerNum}
 ━━━━━━━━━━━`
@@ -52,47 +53,49 @@ var handler = async (m, { conn, args }) => {
   const url = args[0]
   if (!url.match(/(https?:\/\/)?(www\.)?(vm\.|vt\.|www\.)?tiktok\.com\//)) {
     await react(conn, m, '❌')
-    let menuError = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    let menuError = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐄𝐑𝐑𝐎𝐑 ﹒ TIKTOK
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`ERROR\`\` ❌ —˙𖦹.꒷
 
-── *📝 DESCRIPCIÓN* ╏ ❄️
+── *📝 DESCRIPCIÓN* ╏ 💜
 ❌ ➛ El enlace no es válido
-👻 ➛ PHANTOM PLUS: "Eso no es TikTok"
+👑 ➛ EGOÍSTA BOT: "Eso no es TikTok"
 
 ── *📖 USO* ╏ ⛓️
 ➛ Solo links de: *tiktok.com*
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
     return conn.sendMessage(m.chat, { text: menuError }, { quoted: m })
   }
 
   try {
-    await react(conn, m, "❄️")
-    await m.reply(`❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    await react(conn, m, "💜")
+    await m.reply(`💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐏𝐑𝐎𝐂𝐄𝐒𝐀𝐍𝐃𝐎 ﹒ TIKTOK
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`PROCESANDO\`\` ⚙️ —˙𖦹.꒷
 
-── *📊 ESTADO* ╏ ❄️
+── *📊 ESTADO* ╏ 💜
 🔍 ➛ Analizando link...
 📥 ➛ Obteniendo video HD...
 ⬇️ ➛ Preparando descarga sin marca...
-👻 ➛ PHANTOM PLUS buscando el video...
+👑 ➛ EGOÍSTA BOT buscando el video...
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`)
 
     const tiktokData = await tiktokdl(url)
@@ -105,28 +108,29 @@ var handler = async (m, { conn, args }) => {
     const comments = formatNum(tiktokData.data.comment_count)
 
     // FIX: video normal, sin viewOnce ni interactive, así WhatsApp sí lo muestra
-    let caption = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    let caption = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐂𝐎𝐌𝐏𝐋𝐄𝐓𝐀𝐃𝐎 ﹒ TIKTOK
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`RESULTADO\`\` 📥 —˙𖦹.꒷
 
-── *📊 INFORMACIÓN* ╏ ❄️
+── *📊 INFORMACIÓN* ╏ 💜
 📌 ➛ Título: *${title}*
 👤 ➛ Autor: *@${author}*
 ❤️ ➛ Likes: *${likes}*
 💬 ➛ Comentarios: *${comments}*
-👻 ➛ PHANTOM PLUS le dio like
+👑 ➛ EGOÍSTA BOT le dio like
 
 ── *📥 DESCARGA* ╏ ⛓️
 ⬇️ ➛ Video sin marca de agua
-❄️ ➛ Listo para ver
+💜 ➛ Listo para ver
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━
 🔗 ${url}`
 
@@ -134,34 +138,35 @@ var handler = async (m, { conn, args }) => {
       video: { url: videoURL },
       caption: caption,
       mimetype: 'video/mp4',
-      fileName: 'PHANTOM_PLUS_TIKTOK.mp4'
+      fileName: 'EGOISTA_BOT_TIKTOK.mp4'
     }, { quoted: m })
 
-    await react(conn, m, "❄️")
+    await react(conn, m, "💜")
 
   } catch (error) {
     await react(conn, m, "❌")
     const fecha = moment.tz('America/Lima').format('DD/MM/YYYY hh:mm:ss a')
-    let menuErr = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    let menuErr = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐄𝐑𝐑𝐎𝐑 ﹒ TIKTOK
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`ERROR\`\` ❌ —˙𖦹.꒷
 
-── *📝 DESCRIPCIÓN* ╏ ❄️
+── *📝 DESCRIPCIÓN* ╏ 💜
 ❌ ➛ ${error.message}
-⚡ ➛ PHANTOM PLUS no pudo procesarlo
+⚡ ➛ EGOÍSTA BOT no pudo procesarlo
 
 ── *💡 SOLUCIÓN* ╏ ⛓️
 🔧 ➛ Verifica que el video sea público
 🔧 ➛ Intenta con otro link
-❄️ ➛ PHANTOM PLUS dice: prueba otra vez
+💜 ➛ EGOÍSTA BOT dice: prueba otra vez
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
     return conn.sendMessage(m.chat, { text: menuErr }, { quoted: m })
   }
