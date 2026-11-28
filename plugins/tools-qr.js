@@ -4,27 +4,33 @@ moment.locale('es')
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
     const fecha = moment.tz('America/Lima').format('DD/MM/YYYY hh:mm:ss a')
-    const head = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n꒰ ◞⁺⊹ ．${fecha}\n`
-    const foot = `\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`
+    const head = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n꒰ ◞⁺⊹ ．${fecha}\n`
+    const foot = `\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`
 
-    if (!text) {
-        return m.reply(head + `\n⤷ ┇ 𝐐𝐑 ﹒ USO ：✿ 。\n\n❌ Escribe el texto o link para el QR\n\n💡 Ejemplo:\n*${usedPrefix + command} Bad Bunny*\n*${usedPrefix + command} https://google.com*` + foot)
+    // Ahora agarra texto del mensaje citado también
+    let txt = text || m.quoted?.text || m.quoted?.caption || ''
+
+    // Si el citado tiene un link, lo extrae aunque tenga texto alrededor
+    let link = txt.match(/https?:\/\/[^\s]+/i)
+    if (link) txt = link[0]
+
+    if (!txt) {
+        return m.reply(head + `\n⤷ ┇ 𝐐𝐑 ﹒ USO ：✿ 。\n\n❌ Escribe el texto o link para el QR\n\n💡 Ejemplo:\n*${usedPrefix + command} EGOÍSTA BOT*\n*${usedPrefix + command} https://youtube.com/...*\n\n💡 También puedes *responder* a un mensaje con un link de YT / TikTok / FB / IG y poner *${usedPrefix + command}*` + foot)
     }
 
     try {
         await conn.sendMessage(m.chat, { react: { text: '⏳', key: m.key } })
 
-        // Parámetro exacto de tu link: ?text=
-        let api = `https://api-faa.my.id/faa/qr-create?text=${encodeURIComponent(text)}`
+        let api = `https://api-faa.my.id/faa/qr-create?text=${encodeURIComponent(txt)}`
         let res = await fetch(api)
         if (!res.ok) throw new Error('API no responde')
 
         let buffer = Buffer.from(await res.arrayBuffer())
 
-        await conn.sendMessage(m.chat, { react: { text: '❄️', key: m.key } })
+        await conn.sendMessage(m.chat, { react: { text: '💜', key: m.key } })
         await conn.sendMessage(m.chat, {
             image: buffer,
-            caption: head + `\n⤷ ┇ 𝐐𝐑 ﹒ GENERADO ：✿ 。\n\n📝 *Texto:* ${text}\n\n✅ Escanea el código para abrirlo` + foot
+            caption: head + `\n⤷ ┇ 𝐐𝐑 ﹒ GENERADO ：✿ 。\n\n📝 *Texto:* ${txt}\n\n✅ Escanea el código para abrirlo` + foot
         }, { quoted: m })
 
     } catch (e) {
