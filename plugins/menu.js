@@ -11,7 +11,7 @@ anime: 'ANIME', internet: 'INTERNET', image: 'IMÁGENES'
 }
 
 const ICONOS_CATEGORIA = {
-info: '❄️', descargas: '⚡', buscadores: '🔎', grupo: '👥',
+info: '💜', descargas: '⛓️', buscadores: '🔎', grupo: '👥',
 fun: '🎲', ia: '🤖', tools: '🛠️', sticker: '🖼️',
 config: '⚙️', owner: '👑', main: '📋', game: '🎮',
 rpg: '⚔️', anime: '🎌', internet: '🌐', image: '🖼️'
@@ -20,21 +20,21 @@ rpg: '⚔️', anime: '🎌', internet: '🌐', image: '🖼️'
 const TOP_COMANDOS = ['.play', '.sticker', '.ia', '.menu', '.ytmp4']
 
 const FRASES_FROST = [
-"El frío llegó... y PHANTOM PLUS manda",
-"Congelando el chat, un comando a la vez",
-"La noche es fría y PHANTOM PLUS está en línea",
-"Cuidado con el hielo, resbala",
-"Hoy toca congelar hasta amanecer",
-"Si no hay hielo, hay frost",
-"El frío es mi superpoder",
-"PHANTOM PLUS - Donde el frío manda ❄️",
-"Más frío que el invierno de PHANTOM PLUS"
+"El morado llegó... y EGOÍSTA BOT manda",
+"Dominando el chat, un comando a la vez",
+"La noche es mía y EGOÍSTA BOT está en línea",
+"Cuidado, aquí mando yo",
+"Hoy toca brillar hasta amanecer",
+"Si no es morado, no es EGOÍSTA",
+"Ser egoísta es mi superpoder",
+"EGOÍSTA BOT - Donde yo mando 💜",
+"Más morado que el atardecer de EGOÍSTA BOT"
 ]
 
 let handler = async (m, { conn }) => {
 try {
 let start = performance.now()
-await conn.sendMessage(m.chat, { react: { text: '❄️', key: m.key } })
+await conn.sendMessage(m.chat, { react: { text: '💜', key: m.key } })
 
 const fecha = moment.tz('America/Lima').format('dddd')
 const fecha2 = moment.tz('America/Lima').format('DD [de] MMMM [de] YYYY')
@@ -61,9 +61,9 @@ for (const plugin of plugins) {
 }
 
 const userName = m.pushName || 'Usuario'
-const IMG_MENU = 'https://files.evogb.win/9BFoEi.jpg'
+const IMG_MENU = 'https://files.evogb.win/pq9scK.jpg'
 const ping = Math.round(performance.now() - start)
-const ownerNum = global.owner?.[0]?.[0] || '51927174369'
+const ownerNum = global.owner?.[0]?.[0] || '51916441521'
 const CANAL_LINK = 'https://whatsapp.com/channel/0029Vb8emrOJuyACodGSbP0z'
 
 const hourNow = moment.tz('America/Lima').hour()
@@ -71,35 +71,35 @@ let saludo = hourNow < 12? 'Buenos días' : hourNow < 18? 'Buenas tardes' : 'Bue
 const fraseRandom = FRASES_FROST[Math.floor(Math.random() * FRASES_FROST.length)]
 const estadoBot = dias > 0? `En línea • ${dias}d ${horas}h` : `En línea • ${horas}h ${minutos}m`
 
-const EMOJIS_EXTRA = ['❄️','⛓️','⚡','👻','🦂','🧊','💎','🔮','👑','🤖']
+const EMOJIS_EXTRA = ['💜','⛓️','👑','😈','✨','🔮','💎','🌙','🔥','🤖']
 let emojiIndex = 0
 
-let menuTexto = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+let menuTexto = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
-⛓️ ┇ 𝐕𝐄𝐑𝐒𝐈𝐎𝐍 ﹒ 3.0 PHANTOM PLUS FROST
+⛓️ ┇ 𝐕𝐄𝐑𝐒𝐈𝐎𝐍 ﹒ 3.0 EGOÍSTA BOT
 ꒰ ◞⁺⊹ ．estado: *${estadoBot}* • Ping: ${ping}ms
 
   ꒱ ׁ. ᘏ 𝗨𝗦𝗨𝗔𝗥𝗜𝗢 ׅ 𝆬 ָ֢ ෆ
-👻 ࣪ ꕀ ${saludo} @${userName}. ˚. ᵎᵎ
+👑 ࣪ ꕀ ${saludo} @${userName}. ˚. ᵎᵎ
 > *"${fraseRandom}"*
 
-❄️ *CANAL OFICIAL*
+💜 *CANAL OFICIAL*
 ${CANAL_LINK}
 > _Únete para recibir novedades_
 
-──❄️ *TOP COMANDOS* ╏ Más usados
+──💜 *TOP COMANDOS* ╏ Más usados
 ${TOP_COMANDOS.map((c,i) => `${i+1}. ${c}`).join(' | ')}
 
-──⚡ *INFORMACION* ╏ 👻
+──👑 *INFORMACION* ╏ 💜
 *Usuarios*: ${totalUsers} | *Comandos*: ${pluginsCount}
 *Owner*: @${ownerNum}
 *RAM*: ${ram}mb/${totalram}gb
-*Edición*: PHANTOM PLUS x FROST
+*Edición*: EGOÍSTA BOT
 
  ׅ 埃斯 : 𝖲𝖯𝖲𝖳𝖤𝖬𝖠 ﹙ 💻 ﹚
 *${fecha}* ─ ${fecha2} ─ ${hora}
 
-> ❍ Usa. antes de cada comando ❄️
+> ❍ Usa. antes de cada comando 💜
 
 `
 
@@ -122,15 +122,16 @@ for (const tag of tagsOrdenados) {
 }
 
 menuTexto += `━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 *Owner*: @${ownerNum}
-*Version*: 3.0 PHANTOM PLUS FROST
+*Version*: 3.0 EGOÍSTA BOT
 *${CANAL_LINK}*
 
-> "El frío llegó... y PHANTOM PLUS manda" ❄️
-> "PHANTOM PLUS - Donde el frío manda"
+> "El morado llegó... y EGOÍSTA BOT manda" 💜
+> "EGOÍSTA BOT - Donde yo mando"
 ━━━━━━━━━━━`
 
 await conn.sendMessage(m.chat, {
@@ -140,7 +141,7 @@ await conn.sendMessage(m.chat, {
 }, { quoted: m })
 
 } catch (e) {
-await conn.sendMessage(m.chat, { text: `❌ *ERROR PHANTOM PLUS*: ${e.message}\n❄️ Se congeló el sistema...` }, { quoted: m })
+await conn.sendMessage(m.chat, { text: `❌ *ERROR EGOÍSTA BOT*: ${e.message}\n💜 Se cayó el sistema...` }, { quoted: m })
 }
 }
 
