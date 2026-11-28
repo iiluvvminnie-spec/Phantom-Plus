@@ -15,7 +15,7 @@ let handler = async (m, { conn, command }) => {
 
     const PACK = 'EGOÍSTA BOT'
     const AUTHOR = '@whoiss_yallico • +51 916 441 521'
-    const MAX_SEG = 9
+    const MAX_SEG = 6
 
     // Sacar duración real con ffprobe
     const getDuracion = (path) => new Promise((res) => {
@@ -67,21 +67,21 @@ let handler = async (m, { conn, command }) => {
         )
         if (!isVideoMsg && !isAudioMsg) { await react('❌'); return error('Responde a un *video* o a un *audio*') }
 
-        // ⚠️ AVISO RÁPIDO ANTES DE DESCARGAR: si WhatsApp ya dice que dura más de 9s, corta de una
+        // ⚠️ AVISO RÁPIDO ANTES DE DESCARGAR
         let duracionMsg = msgContent?.videoMessage?.seconds || msgContent?.audioMessage?.seconds || q.msg?.videoMessage?.seconds || q.msg?.audioMessage?.seconds || 0
         if (duracionMsg > MAX_SEG) {
             await react('❌')
-            return error(`⏱️ *MÁXIMO ${MAX_SEG} SEGUNDOS*\n\nTu ${isVideoMsg ? 'video' : 'audio'} dura *${duracionMsg}s* ❌\n\nRecórtalo a ${MAX_SEG} segundos o menos y vuelve a intentar.\nSi dura 10s o más, no se puede hacer .saudio.`)
+            return error(`⏱️ *MÁXIMO 6 SEGUNDOS*\n\nTu ${isVideoMsg ? 'video' : 'audio'} dura *${duracionMsg}s* ❌\n\nRecórtalo a *6 segundos* o menos y vuelve a intentar.`)
         }
 
         let mediaBuffer = await q.download()
         fs.writeFileSync('./temp/input-saudio.mp4', mediaBuffer)
 
-        // ⚠️ SEGUNDA VERIFICACIÓN REAL con ffprobe (por si WhatsApp miente en los segundos)
+        // ⚠️ SEGUNDA VERIFICACIÓN REAL con ffprobe
         let duracionReal = await getDuracion('./temp/input-saudio.mp4')
         if (duracionReal > MAX_SEG) {
             await react('❌')
-            return error(`⏱️ *MÁXIMO ${MAX_SEG} SEGUNDOS*\n\nTu ${isVideoMsg ? 'video' : 'audio'} dura *${Math.ceil(duracionReal)}s* ❌\n\nRecórtalo a ${MAX_SEG} segundos o menos y vuelve a intentar.\nSi dura 10s o más, no se puede hacer .saudio.`)
+            return error(`⏱️ *MÁXIMO 6 SEGUNDOS*\n\nTu ${isVideoMsg ? 'video' : 'audio'} dura *${duracionReal.toFixed(1)}s* ❌\n\nRecórtalo a *6 segundos* o menos y vuelve a intentar.`)
         }
 
         let stickerPath = './src/Ex.webp'
@@ -170,7 +170,7 @@ let handler = async (m, { conn, command }) => {
     }
 }
 
-handler.help = ['saudio']
+handler.help = ['saudio < VIDEO DE 6 SEGUNDOS >']
 handler.tags = ['sticker']
 handler.command = /^(saudio|audiosticker|s-audio)$/i
 export default handler
