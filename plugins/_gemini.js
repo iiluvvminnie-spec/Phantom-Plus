@@ -8,62 +8,64 @@ moment.locale('es')
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
     const fecha = moment.tz('America/Lima').format('DD/MM/YYYY hh:mm:ss a')
-    const ownerNum = global.owner?.[0]?.[0] || '51927174369'
+    const ownerNum = global.owner?.[0]?.[0] || '51916441521'
 
     if (!text) {
-        let menuUso = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+        let menuUso = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐈𝐀 𝐕𝐎𝐙 ﹒ ${command.toUpperCase()}
 ꒰ ◞⁺⊹ ．${fecha}
 
   ꒱ ׁ. ᘏ 𝗖𝗢𝗠𝗔𝗡𝗗𝗢 ׅ 𝆬 ָ֢ ෆ
 🤖 ࣪ ꕀ.${command} ˚. ᵎᵎ
-> *"Hablando con el sistema PHANTOM PLUS"*
+> *"Hablando con el sistema EGOÍSTA BOT"*
 
-.⃟𖥔 ݁. 𖦹˙— \`\`IA PHANTOM PLUS\`\` 🤖 —˙𖦹.꒷
+.⃟𖥔 ݁. 𖦹˙— \`\`IA EGOÍSTA BOT\`\` 🤖 —˙𖦹.꒷
 
-── *📝 DESCRIPCIÓN* ╏ ❄️
+── *📝 DESCRIPCIÓN* ╏ 💜
 🤖 ➛ Responde con IA usando Gemini
 🔊 ➛ Convierte la respuesta a audio PTT
-👻 ➛ Voz PHANTOM PLUS seria
+👑 ➛ Voz EGOÍSTA BOT seria
 
 ── *📖 USO* ╏ ⛓️
 ➛.${command} <tu pregunta>
 ➛.${command} ¿qué tal causa?
 
-── *⚙️ NOTAS* ╏ ❄️
+── *⚙️ NOTAS* ╏ 💜
 📏 ➛ Máx 2 líneas de respuesta
 🗣️ ➛ Voz en español latino
-⚡ ➛ PHANTOM PLUS responde corto y al grano
+⚡ ➛ EGOÍSTA BOT responde corto y al grano
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━
 *Owner*: @${ownerNum}
 ━━━━━━━━━━━`
         return conn.sendMessage(m.chat, { text: menuUso, mentions: [ownerNum + '@s.whatsapp.net'] }, { quoted: m })
     }
 
-    await m.react('❄️')
-    await m.reply(`❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+    await m.react('💜')
+    await m.reply(`💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐏𝐑𝐎𝐂𝐄𝐒𝐀𝐍𝐃𝐎 ﹒ ${command.toUpperCase()}
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`PENSANDO\`\` 🤖 —˙𖦹.꒷
 
-── *📊 ESTADO* ╏ ❄️
+── *📊 ESTADO* ╏ 💜
 🧠 ➛ Consultando a Gemini...
-🗣️ ➛ Generando voz PHANTOM PLUS...
+🗣️ ➛ Generando voz EGOÍSTA BOT...
 📤 ➛ Enviando audio...
-👻 ➛ PHANTOM PLUS despertando...
+👑 ➛ EGOÍSTA BOT despertando...
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`)
 
     try {
@@ -71,7 +73,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         let aiRes = await fetch(aiUrl)
         let aiJson = await aiRes.json()
 
-        let respuesta = aiJson.result || aiJson.data || aiJson.response || "No te entendí pe causa, PHANTOM PLUS está procesando"
+        let respuesta = aiJson.result || aiJson.data || aiJson.response || "No te entendí pe causa, EGOÍSTA BOT está procesando"
 
         if(respuesta.length > 200) respuesta = respuesta.substring(0, 200) + "..."
 
@@ -107,32 +109,33 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         }, { quoted: m })
 
         if (fs.existsSync(tmpFilePath)) fs.unlinkSync(tmpFilePath)
-        await m.react('❄️')
+        await m.react('💜')
 
     } catch (e) {
         console.log(e)
         await m.react('❌')
         const fecha = moment.tz('America/Lima').format('DD/MM/YYYY hh:mm:ss a')
-        await m.reply(`❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+        await m.reply(`💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐄𝐑𝐑𝐎𝐑 ﹒ ${command.toUpperCase()}
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`ERROR\`\` ❌ —˙𖦹.꒷
 
-── *📝 DESCRIPCIÓN* ╏ ❄️
+── *📝 DESCRIPCIÓN* ╏ 💜
 ❌ ➛ ${e.message}
-⚡ ➛ PHANTOM PLUS no pudo procesarlo
+⚡ ➛ EGOÍSTA BOT no pudo procesarlo
 
 ── *💡 SOLUCIÓN* ╏ ⛓️
 🔧 ➛ Intenta con un texto más corto
 🔧 ➛ Verifica tu conexión
-❄️ ➛ PHANTOM PLUS dice: menos texto, más directo
+💜 ➛ EGOÍSTA BOT dice: menos texto, más directo
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`)
     }
 }
