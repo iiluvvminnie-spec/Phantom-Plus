@@ -15,7 +15,7 @@ let handler = async (m, { conn, command }) => {
 
     const PACK = 'EGOÍSTA BOT'
     const AUTHOR = '@whoiss_yallico • +51 916 441 521'
-    const MAX_SEG = 7
+    const MAX_SEG = 9
 
     // Sacar duración real con ffprobe
     const getDuracion = (path) => new Promise((res) => {
@@ -67,11 +67,11 @@ let handler = async (m, { conn, command }) => {
         )
         if (!isVideoMsg && !isAudioMsg) { await react('❌'); return error('Responde a un *video* o a un *audio*') }
 
-        // ⚠️ AVISO RÁPIDO ANTES DE DESCARGAR: si WhatsApp ya dice que dura más de 7s, corta de una
+        // ⚠️ AVISO RÁPIDO ANTES DE DESCARGAR: si WhatsApp ya dice que dura más de 9s, corta de una
         let duracionMsg = msgContent?.videoMessage?.seconds || msgContent?.audioMessage?.seconds || q.msg?.videoMessage?.seconds || q.msg?.audioMessage?.seconds || 0
         if (duracionMsg > MAX_SEG) {
             await react('❌')
-            return error(`⏱️ *MÁXIMO ${MAX_SEG} SEGUNDOS*\n\nTu ${isVideoMsg ? 'video' : 'audio'} dura *${duracionMsg}s* ❌\n\nRecórtalo a ${MAX_SEG} segundos o menos y vuelve a intentar.\nSi dura 8s, 9s o más, no se puede hacer .saudio.`)
+            return error(`⏱️ *MÁXIMO ${MAX_SEG} SEGUNDOS*\n\nTu ${isVideoMsg ? 'video' : 'audio'} dura *${duracionMsg}s* ❌\n\nRecórtalo a ${MAX_SEG} segundos o menos y vuelve a intentar.\nSi dura 10s o más, no se puede hacer .saudio.`)
         }
 
         let mediaBuffer = await q.download()
@@ -81,7 +81,7 @@ let handler = async (m, { conn, command }) => {
         let duracionReal = await getDuracion('./temp/input-saudio.mp4')
         if (duracionReal > MAX_SEG) {
             await react('❌')
-            return error(`⏱️ *MÁXIMO ${MAX_SEG} SEGUNDOS*\n\nTu ${isVideoMsg ? 'video' : 'audio'} dura *${Math.ceil(duracionReal)}s* ❌\n\nRecórtalo a ${MAX_SEG} segundos o menos y vuelve a intentar.\nSi dura 8s, 9s o más, no se puede hacer .saudio.`)
+            return error(`⏱️ *MÁXIMO ${MAX_SEG} SEGUNDOS*\n\nTu ${isVideoMsg ? 'video' : 'audio'} dura *${Math.ceil(duracionReal)}s* ❌\n\nRecórtalo a ${MAX_SEG} segundos o menos y vuelve a intentar.\nSi dura 10s o más, no se puede hacer .saudio.`)
         }
 
         let stickerPath = './src/Ex.webp'
@@ -93,14 +93,14 @@ let handler = async (m, { conn, command }) => {
             stickerPath = './temp/sticker-saudio.webp'
 
             await new Promise((res, rej) => {
-                exec(`ffmpeg -y -i ./temp/input-saudio.mp4 -t 6 -vn -ac 1 -c:a libopus -b:a 32k ./temp/audio-saudio.ogg`, (e) => e ? rej(e) : res())
+                exec(`ffmpeg -y -i ./temp/input-saudio.mp4 -t ${MAX_SEG} -vn -ac 1 -c:a libopus -b:a 32k ./temp/audio-saudio.ogg`, (e) => e ? rej(e) : res())
             })
             audioFilePath = './temp/audio-saudio.ogg'
         } else {
             fs.writeFileSync('./temp/audio-saudio.ogg', mediaBuffer)
             try {
                 await new Promise((res, rej) => {
-                    exec(`ffmpeg -y -i ./temp/audio-saudio.ogg -t 6 -ac 1 -c:a libopus -b:a 32k ./temp/audio-saudio2.ogg`, (e) => e ? rej(e) : res())
+                    exec(`ffmpeg -y -i ./temp/audio-saudio.ogg -t ${MAX_SEG} -ac 1 -c:a libopus -b:a 32k ./temp/audio-saudio2.ogg`, (e) => e ? rej(e) : res())
                 })
                 audioFilePath = './temp/audio-saudio2.ogg'
             } catch { audioFilePath = './temp/audio-saudio.ogg' }
