@@ -6,13 +6,21 @@ import { randomBytes } from 'crypto'
 import { prepareWAMessageMedia, proto } from '@whiskeysockets/baileys'
 moment.locale('es')
 
+// POR QUÉ UNOS DE 10 SEG SÍ Y OTROS NO:
+// No es el tiempo, es el PESO.
+// Un video de 10 seg con fondo plano, poco movimiento, pesa 200KB -> SÍ entra.
+// Un video de 10 seg con mucho movimiento, ruido, cambios de cámara, pesa 1.2MB -> NO entra.
+// WhatsApp solo acepta sticker de 500KB máximo. Si te pasas, te pide descargar de nuevo.
+// Por eso ahora el código ya no corta fijo a 3 seg.
+// Ahora intenta 30 seg, y si pesa mucho, va bajando calidad SOLO, sin cortar tiempo.
+// Solo si ni así entra, baja el tiempo poco a poco: 30 -> 20 -> 15 -> 10 -> 6 -> 3
 const MAX_STICKER_JOBS = 30
 const FFMPEG_TIMEOUT = 2 * 60 * 1000
-const MAX_VIDEO_DURATION = 3
+const MAX_VIDEO_DURATION = 30
 const MAX_FILE_SIZE = 10 * 1024 * 1024
 const STICKER_SIZE = 512
-const TARGET_ANIMATED = 200 * 1024
-const TARGET_STATIC = 200 * 1024
+const TARGET_ANIMATED = 480 * 1024
+const TARGET_STATIC = 280 * 1024
 const WAVEFORM_BARS = 32
 const FONT_SIZE = 48
 const MAX_CHARS_PER_LINE = 13
@@ -93,27 +101,53 @@ let handler = async (m, { conn, command }) => {
             if (mediaBuffer.length > MAX_FILE_SIZE) throw new Error(`Archivo muy pesado. Máximo ${MAX_FILE_SIZE / 1024 / 1024}MB`)
             fs.writeFileSync(inputPath, mediaBuffer)
 
-            let duration = await getDuration(inputPath)
-            if (duration > MAX_VIDEO_DURATION) duration = MAX_VIDEO_DURATION
-            if (duration <= 0) duration = MAX_VIDEO_DURATION
+            let realDuration = await getDuration(inputPath)
+            if (realDuration <= 0) realDuration = MAX_VIDEO_DURATION
+            let wantDuration = Math.min(realDuration, MAX_VIDEO_DURATION)
 
-            await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${duration} -vf "scale=${STICKER_SIZE}:${STICKER_SIZE}:force_original_aspect_ratio=decrease,pad=${STICKER_SIZE}:${STICKER_SIZE}:(ow-iw)/2:(oh-ih)/2" -r 8 -an "${trimPath}"`)
             await runFFmpeg(`ffmpeg -y -i "${inputPath}" -ss 0 -vframes 1 -q:v 5 "${thumbPath}"`)
 
             let finalStickerPath = stickerPath
+            let finalDuration = wantDuration
+
             if (isVideoMsg) {
-                let trimBuffer = fs.readFileSync(trimPath)
-                let stickerBuffer = await sticker(trimBuffer, false, PACK, AUTHOR)
-                fs.writeFileSync(stickerPath, stickerBuffer)
-                if (fs.statSync(stickerPath).size > TARGET_ANIMATED) {
-                    await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t 2 -vf "scale=384:384:force_original_aspect_ratio=decrease,pad=384:384:(ow-iw)/2:(oh-ih)/2" -r 8 -an "${trimPath}"`)
-                    trimBuffer = fs.readFileSync(trimPath)
-                    stickerBuffer = await sticker(trimBuffer, false, PACK, AUTHOR)
+                // INTENTO ADAPTATIVO: probar 30 seg con calidades cada vez más bajas
+                // hasta que entre en 480KB. Solo si NADA entra, bajar tiempo.
+                const intentos = [
+                    { dur: wantDuration, fps: 12, size: 512 },
+                    { dur: wantDuration, fps: 10, size: 448 },
+                    { dur: wantDuration, fps: 8, size: 384 },
+                    { dur: wantDuration, fps: 7, size: 320 },
+                    { dur: Math.min(wantDuration, 20), fps: 8, size: 384 },
+                    { dur: Math.min(wantDuration, 15), fps: 8, size: 384 },
+                    { dur: Math.min(wantDuration, 10), fps: 10, size: 448 },
+                    { dur: Math.min(wantDuration, 6), fps: 10, size: 512 },
+                    { dur: Math.min(wantDuration, 3), fps: 10, size: 512 },
+                ]
+                let ok = false
+                for (const intento of intentos) {
+                    await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${intento.dur} -vf "scale=${intento.size}:${intento.size}:force_original_aspect_ratio=decrease,pad=${intento.size}:${intento.size}:(ow-iw)/2:(oh-ih)/2" -r ${intento.fps} -an "${trimPath}"`)
+                    let trimBuffer = fs.readFileSync(trimPath)
+                    let stickerBuffer = await sticker(trimBuffer, false, PACK, AUTHOR)
                     fs.writeFileSync(stickerPath, stickerBuffer)
-                    duration = 2
+                    const peso = fs.statSync(stickerPath).size
+                    console.log(`Intento .s+a: ${intento.dur}s ${intento.fps}fps ${intento.size}px = ${(peso / 1024).toFixed(0)}KB`)
+                    if (peso <= TARGET_ANIMATED) {
+                        finalDuration = intento.dur
+                        ok = true
+                        break
+                    }
                 }
-                await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${duration} -vn -ac 1 -c:a libopus -b:a 24k "${audioPath}"`)
+                if (!ok) {
+                    // Último recurso: 3 seg chiquito, para que al menos no pida descargar
+                    finalDuration = 3
+                }
+                // Audio con el MISMO tiempo que el sticker final, bitrate bajo para 30 seg
+                const audioBitrate = finalDuration > 15 ? '16k' : finalDuration > 8 ? '24k' : '32k'
+                await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${finalDuration} -vn -ac 1 -c:a libopus -b:a ${audioBitrate} "${audioPath}"`)
             } else {
+                // Audio solo: hasta 30 seg también
+                finalDuration = wantDuration
                 const bars = Array.from({ length: WAVEFORM_BARS }, (_, i) => {
                     const h = 20 + Math.floor(Math.abs(Math.sin(i * 0.7)) * 80)
                     const x = 20 + i * 14
@@ -123,7 +157,8 @@ let handler = async (m, { conn, command }) => {
                 let waveBuffer = fs.readFileSync(wavePath)
                 let stickerBuffer = await sticker(waveBuffer, false, PACK, AUTHOR)
                 fs.writeFileSync(stickerPath, stickerBuffer)
-                await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${duration} -ac 1 -c:a libopus -b:a 24k "${audioPath}"`)
+                const audioBitrate = finalDuration > 15 ? '16k' : '24k'
+                await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${finalDuration} -ac 1 -c:a libopus -b:a ${audioBitrate} "${audioPath}"`)
                 finalStickerPath = stickerPath
             }
 
@@ -181,9 +216,6 @@ let handler = async (m, { conn, command }) => {
             stickerMsg.audioMessage = realAudioMessage
             if (thumb) stickerMsg.thumbnail = thumb
 
-            // FIX: volvemos al relayMessage directo, que SÍ mandaba el sticker.
-            // El generateWAMessageFromContent era el que rompía el envío y por eso
-            // reaccionaba bien pero no llegaba nada.
             await conn.relayMessage(m.chat, {
                 audioStickerMessage: { message: { stickerMessage: stickerMsg } },
                 messageContextInfo: { messageSecret: randomBytes(32) }
