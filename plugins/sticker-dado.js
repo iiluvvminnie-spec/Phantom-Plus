@@ -21,20 +21,22 @@ let handler = async (m, { conn }) => {
 
   await react('🎲')
 
-  let caption = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗜𝗔 𓆪 ⚡
+  let caption = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⤷ ┇ 𝐃𝐀𝐃𝐎 ﹒ RANDOM ：✿ 。
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`RESULTADO\`\` 🎲 —˙𖦹.꒷
 
-── *📊 INFORMACIÓN* ╏ ❄️
+── *📊 INFORMACIÓN* ╏ 💜
 🎲 ➛ Tiraste el dado
 🍀 ➛ Que la suerte te acompañe
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM IA - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`
 
   await conn.sendFile(m.chat, url, 'dado.webp', caption, m, { asSticker: true })
