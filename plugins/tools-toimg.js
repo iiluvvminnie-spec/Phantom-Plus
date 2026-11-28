@@ -6,8 +6,8 @@ moment.locale('es')
 let handler = async (m, { conn, command }) => {
   const fecha = moment.tz('America/Lima').format('DD/MM/YYYY hh:mm:ss a')
   const react = async (t) => { try { await conn.sendMessage(m.chat, { react: { text: t, key: m.key } }) } catch {} }
-  const head = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n꒰ ◞⁺⊹ ．${fecha}\n`
-  const foot = `\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`
+  const head = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n꒰ ◞⁺⊹ ．${fecha}\n`
+  const foot = `\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`
 
   if (['tovid', 'tovideo'].includes(command)) {
     if (!m.quoted || !/webp/.test(m.quoted.mimetype || '')) {
@@ -18,8 +18,8 @@ let handler = async (m, { conn, command }) => {
       await react('⏳')
       let media = await m.quoted.download()
       let out = await webp2mp4(media)
-      await react('❄️')
-      await conn.sendFile(m.chat, out, 'video.mp4', head + `\n⤷ ┇ 𝐂𝐎𝐍𝐕𝐄𝐑𝐓𝐈𝐃𝐎𝐑 ﹒ COMPLETADO ：✿ 。\n\n.⃟𖥔 ݁. 𖦹˙— \`\`RESULTADO\`\` ❄️ —˙𖦹.꒷\n\n❄️ *Tovideo completado*` + foot, m)
+      await react('💜')
+      await conn.sendFile(m.chat, out, 'video.mp4', head + `\n⤷ ┇ 𝐂𝐎𝐍𝐕𝐄𝐑𝐓𝐈𝐃𝐎𝐑 ﹒ COMPLETADO ：✿ 。\n\n.⃟𖥔 ݁. 𖦹˙— \`\`RESULTADO\`\` 💜 —˙𖦹.꒷\n\n💜 *Tovideo completado*` + foot, m)
     } catch { await react('❌'); await conn.reply(m.chat, head + `\n❌ No se pudo convertir` + foot, m) }
   }
 
@@ -31,8 +31,8 @@ let handler = async (m, { conn, command }) => {
       await react('⏳')
       let media = await q.download?.()
       let audio = await toAudio(media, 'mp4')
-      await react('❄️')
-      await conn.sendFile(m.chat, audio.data, 'audio.mp3', head + `\n⤷ ┇ 𝐂𝐎𝐍𝐕𝐄𝐑𝐓𝐈𝐃𝐎𝐑 ﹒ COMPLETADO ：✿ 。\n\n.⃟𖥔 ݁. 𖦹˙— \`\`RESULTADO\`\` ❄️ —˙𖦹.꒷\n\n❄️ *Audio extraído*` + foot, m, null, { mimetype: 'audio/mp4' })
+      await react('💜')
+      await conn.sendFile(m.chat, audio.data, 'audio.mp3', head + `\n⤷ ┇ 𝐂𝐎𝐍𝐕𝐄𝐑𝐓𝐈𝐃𝐎𝐑 ﹒ COMPLETADO ：✿ 。\n\n.⃟𖥔 ݁. 𖦹˙— \`\`RESULTADO\`\` 💜 —˙𖦹.꒷\n\n💜 *Audio extraído*` + foot, m, null, { mimetype: 'audio/mp4' })
     } catch { await react('❌'); await conn.reply(m.chat, head + `\n❌ No se pudo convertir a audio` + foot, m) }
   }
 
@@ -42,8 +42,8 @@ let handler = async (m, { conn, command }) => {
     try {
       await react('⏳')
       let media = await q.download()
-      await react('❄️')
-      await conn.sendMessage(m.chat, { image: media, caption: head + `\n⤷ ┇ 𝐂𝐎𝐍𝐕𝐄𝐑𝐓𝐈𝐃𝐎𝐑 ﹒ COMPLETADO ：✿ 。\n\n.⃟𖥔 ݁. 𖦹˙— \`\`RESULTADO\`\` ❄️ —˙𖦹.꒷\n\n❄️ *Sticker a imagen*` + foot }, { quoted: m })
+      await react('💜')
+      await conn.sendMessage(m.chat, { image: media, caption: head + `\n⤷ ┇ 𝐂𝐎𝐍𝐕𝐄𝐑𝐓𝐈𝐃𝐎𝐑 ﹒ COMPLETADO ：✿ 。\n\n.⃟𖥔 ݁. 𖦹˙— \`\`RESULTADO\`\` 💜 —˙𖦹.꒷\n\n💜 *Sticker a imagen*` + foot }, { quoted: m })
     } catch { await react('❌'); await conn.reply(m.chat, head + `\n❌ No se pudo convertir` + foot, m) }
   }
 }
