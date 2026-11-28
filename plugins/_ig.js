@@ -4,12 +4,12 @@ moment.locale('es')
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   const fecha = moment.tz('America/Lima').format('DD/MM/YYYY hh:mm:ss a')
-  const head = `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n꒰ ◞⁺⊹ ．${fecha}\n`
+  const head = `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n꒰ ◞⁺⊹ ．${fecha}\n`
   const react = async (t) => { try { await conn.sendMessage(m.chat, { react: { text: t, key: m.key } }) } catch {} }
 
   let url = (text || '').trim()
   if (!url.includes('instagram.com')) {
-    return conn.reply(m.chat, head + `\n❄️ Usa: *${usedPrefix+command} https://www.instagram.com/reel/DeQKKA8pJ0e/*\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`, m)
+    return conn.reply(m.chat, head + `\n💜 Usa: *${usedPrefix+command} https://www.instagram.com/reel/DeQKKA8pJ0e/*\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`, m)
   }
 
   try {
@@ -19,7 +19,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     for (let i = 0; i < 3; i++) {
       try {
         let api = `https://api-faa.my.id/faa/igdl?url=${encodeURIComponent(url)}`
-        let res = await fetch(api, { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 20000 })
+        let res = await fetch(api, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20000) })
         json = await res.json()
         if (json?.result?.url || json?.result?.length) break
       } catch (e) {
@@ -45,16 +45,20 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
     if (!urls.length) throw new Error('Sin links: ' + JSON.stringify(json).slice(0,600))
 
-    for (let dl of urls.slice(0,10)) {
-      await conn.sendFile(m.chat, dl, 'ig.mp4', head + `\n📥 *IGDL*\n❤️ ${likes} | 💬 ${captionMeta.slice(0,100)}\n🔗 ${url}\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`, m)
+    // ✅ FIX 2: máx 3 archivos para no spamear el grupo
+    for (let dl of urls.slice(0, 3)) {
+      // ✅ FIX 1: nombre según tipo - foto = .jpg, video = .mp4
+      let isImage = /\.jpe?g|\.png|\.webp/i.test(dl.split('?')[0])
+      let fileName = isImage ? 'ig.jpg' : 'ig.mp4'
+      await conn.sendFile(m.chat, dl, fileName, head + `\n📥 *IGDL*\n❤️ ${likes} | 💬 ${captionMeta.slice(0,100)}\n🔗 ${url}\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`, m)
     }
 
-    await react('❄️')
+    await react('💜')
 
   } catch (e) {
     console.error(e)
     await react('❌')
-    conn.reply(m.chat, head + `\n❌ Error IG: ${e.message}\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`, m)
+    conn.reply(m.chat, head + `\n❌ Error IG: ${e.message}\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`, m)
   }
 }
 
