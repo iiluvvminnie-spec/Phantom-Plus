@@ -16,17 +16,24 @@ let handler = async (m, { conn, command }) => {
     const PACK = 'EGOÍSTA BOT'
     const AUTHOR = '@whoiss_yallico • +51 916 441 521'
 
+    // FIX REAL: poner EXIF y VERIFICAR que sí quedó
     const ponerExif = async (path) => {
         try {
             let buf = fs.readFileSync(path)
+            // Si ya tiene el pack, no lo toques
+            if (buf.toString('latin1').includes(PACK)) return path
             let conExif = await addExif(buf, PACK, AUTHOR)
             fs.writeFileSync(path, conExif)
-        } catch {}
+            // Verificación
+            let check = fs.readFileSync(path).toString('latin1')
+            console.log('EXIF OK?', check.includes(PACK), check.includes(AUTHOR))
+        } catch (e) { console.log('Error ponerExif:', e.message) }
         return path
     }
 
     const comprimirSticker = async (inputPath, outputPath) => {
         let size = fs.statSync(inputPath).size
+        // FIX: si ya pesa menos de 450KB NO comprimas, ffmpeg te borra el EXIF por gusto
         if (size <= 450 * 1024) return inputPath
         await new Promise((res) => {
             exec(`ffmpeg -y -i ${inputPath} -vf "scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=10" -loop 0 -q:v 70 -lossless 0 -compression_level 6 ${outputPath}`, () => res())
@@ -84,10 +91,12 @@ let handler = async (m, { conn, command }) => {
         fs.writeFileSync('./temp/input-saudio.mp4', mediaBuffer)
         let stickerPath = './src/Ex.webp'
         let audioFilePath = null
+        let esAnimado = true
         if (isVideoMsg) {
             let stickerBuffer = await sticker(mediaBuffer, false, PACK, AUTHOR)
             fs.writeFileSync('./temp/sticker-saudio.webp', stickerBuffer)
             stickerPath = await comprimirSticker('./temp/sticker-saudio.webp', './temp/sticker-saudio-min.webp')
+            // SIEMPRE poner EXIF al final, después de ffmpeg
             stickerPath = await ponerExif(stickerPath)
             await new Promise((res, rej) => {
                 exec(`ffmpeg -y -i ./temp/input-saudio.mp4 -t 6 -vn -ac 1 -c:a libopus -b:a 32k ./temp/audio-saudio.ogg`, (e) => e ? rej(e) : res())
@@ -101,23 +110,24 @@ let handler = async (m, { conn, command }) => {
                 })
                 audioFilePath = './temp/audio-saudio2.ogg'
             } catch { audioFilePath = './temp/audio-saudio.ogg' }
-            stickerPath = './src/Ex.webp'
-            if (fs.existsSync(stickerPath)) {
-                const s = fs.statSync(stickerPath).size
-                if (s > 450 * 1024) {
-                    stickerPath = await comprimirSticker(stickerPath, './temp/sticker-saudio-min.webp')
-                    stickerPath = await ponerExif(stickerPath)
-                } else {
-                    stickerPath = await ponerExif(stickerPath)
-                }
+            // FIX: Si Ex.webp no existe, crea uno desde el audio no se puede, usa un sticker base
+            // Si tu Ex.webp está corrupto, bórralo de ./src y vuelve a poner uno válido
+            if (!fs.existsSync(stickerPath)) {
+                await react('❌')
+                return error('Falta el archivo *./src/Ex.webp* para modo audio. Súbelo o usa un video.')
             }
+            stickerPath = await ponerExif(stickerPath)
+            esAnimado = false
         }
+        // FIX: subir con BUFFER, no con URL, para no perder el EXIF
+        let stickerBufferFinal = fs.readFileSync(stickerPath)
         const p = await prepareWAMessageMedia(
-            { sticker: { url: stickerPath } },
+            { sticker: stickerBufferFinal },
             { upload: conn.waUploadToServer },
         )
+        let audioBufferFinal = fs.readFileSync(audioFilePath)
         const audioUp = await prepareWAMessageMedia(
-            { audio: { url: audioFilePath } },
+            { audio: audioBufferFinal },
             { upload: conn.waUploadToServer },
         )
         const realAudioMessage = audioUp.audioMessage
@@ -154,7 +164,7 @@ let handler = async (m, { conn, command }) => {
         const stickerMsg = p.stickerMessage
         stickerMsg.width = 512
         stickerMsg.height = 512
-        stickerMsg.isAnimated = true
+        stickerMsg.isAnimated = esAnimado
         stickerMsg.isAvatar = false
         stickerMsg.isAiSticker = false
         stickerMsg.isLottie = false
