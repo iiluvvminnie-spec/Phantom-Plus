@@ -3,16 +3,16 @@ import moment from 'moment-timezone'
 import fs from 'fs'
 import { exec } from 'child_process'
 import { randomBytes } from 'crypto'
-import { prepareWAMessageMedia, proto } from '@whiskeysockets/baileys'
+import { prepareWAMessageMedia, proto, generateWAMessageFromContent } from '@whiskeysockets/baileys'
 moment.locale('es')
 
 const MAX_STICKER_JOBS = 30
 const FFMPEG_TIMEOUT = 2 * 60 * 1000
-const MAX_VIDEO_DURATION = 12
+const MAX_VIDEO_DURATION = 3
 const MAX_FILE_SIZE = 10 * 1024 * 1024
 const STICKER_SIZE = 512
-const TARGET_ANIMATED = 480 * 1024
-const TARGET_STATIC = 280 * 1024
+const TARGET_ANIMATED = 200 * 1024
+const TARGET_STATIC = 200 * 1024
 const WAVEFORM_BARS = 32
 const FONT_SIZE = 48
 const MAX_CHARS_PER_LINE = 13
@@ -51,7 +51,6 @@ let handler = async (m, { conn, command }) => {
     const footer = `\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`
     const react = async (t) => { try { await conn.sendMessage(m.chat, { react: { text: t, key: m.key } }) } catch {} }
     const error = (msg) => conn.sendMessage(m.chat, { text: head + `\n⤷ ┇ 𝐒𝐓𝐈𝐂𝐊𝐄𝐑 ﹒ ERROR ：✿ 。\n\n❌ ${msg}` + footer }, { quoted: m })
-
     const PACK = PACK_NAME
     const AUTHOR = DEFAULT_PUBLISHER
 
@@ -77,24 +76,8 @@ let handler = async (m, { conn, command }) => {
             if (m.message?.videoMessage) msgContent = m.message
             if (m.message?.audioMessage) msgContent = m.message
         }
-        const isVideoMsg = !!(
-            msgContent?.videoMessage ||
-            q.msg?.videoMessage ||
-            q.message?.videoMessage ||
-            q.videoMessage ||
-            m.msg?.videoMessage ||
-            mime.includes('video')
-        )
-        const isAudioMsg = !!(
-            msgContent?.audioMessage ||
-            q.msg?.audioMessage ||
-            q.message?.audioMessage ||
-            q.audioMessage ||
-            m.msg?.audioMessage ||
-            mime.includes('audio') ||
-            mime.includes('ogg') ||
-            mime.includes('opus')
-        )
+        const isVideoMsg = !!(msgContent?.videoMessage || q.msg?.videoMessage || q.message?.videoMessage || q.videoMessage || m.msg?.videoMessage || mime.includes('video'))
+        const isAudioMsg = !!(msgContent?.audioMessage || q.msg?.audioMessage || q.message?.audioMessage || q.audioMessage || m.msg?.audioMessage || mime.includes('audio') || mime.includes('ogg') || mime.includes('opus'))
         if (!isVideoMsg && !isAudioMsg) { await react('❌'); return error('Responde a un *video* o a un *audio*') }
 
         await runJob(async () => {
@@ -104,6 +87,7 @@ let handler = async (m, { conn, command }) => {
             const stickerPath = `./temp/sticker-saudio-${id}.webp`
             const audioPath = `./temp/audio-saudio-${id}.ogg`
             const wavePath = `./temp/wave-${id}.png`
+            const thumbPath = `./temp/thumb-${id}.jpg`
 
             let mediaBuffer = await q.download()
             if (mediaBuffer.length > MAX_FILE_SIZE) throw new Error(`Archivo muy pesado. Máximo ${MAX_FILE_SIZE / 1024 / 1024}MB`)
@@ -112,21 +96,32 @@ let handler = async (m, { conn, command }) => {
             let duration = await getDuration(inputPath)
             if (duration > MAX_VIDEO_DURATION) duration = MAX_VIDEO_DURATION
             if (duration <= 0) duration = MAX_VIDEO_DURATION
-            await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${duration} -vf "scale=${STICKER_SIZE}:${STICKER_SIZE}:force_original_aspect_ratio=decrease,pad=${STICKER_SIZE}:${STICKER_SIZE}:(ow-iw)/2:(oh-ih)/2" -r 12 -an "${trimPath}"`)
+
+            // FIX "ME PIDE DESCARGAR NUEVAMENTE"
+            // Eso pasa por 3 motivos y los 3 se arreglan aquí:
+            // 1. Sticker pesaba 480KB - 1.1MB -> WhatsApp no lo auto-descarga
+            //    Ahora lo bajamos a MENOS DE 200KB, 3 seg, 8 fps
+            // 2. No tenía thumbnail -> WhatsApp no sabe que mostrar y pone "Descargar"
+            //    Ahora generamos thumb.jpg del primer frame y lo metemos en el mensaje
+            // 3. relayMessage sin messageId propio -> WhatsApp lo ve como mensaje extraño
+            //    Ahora usamos generateWAMessageFromContent que SÍ crea un ID válido
+            await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${duration} -vf "scale=${STICKER_SIZE}:${STICKER_SIZE}:force_original_aspect_ratio=decrease,pad=${STICKER_SIZE}:${STICKER_SIZE}:(ow-iw)/2:(oh-ih)/2" -r 8 -an "${trimPath}"`)
+            await runFFmpeg(`ffmpeg -y -i "${inputPath}" -ss 0 -vframes 1 -q:v 5 "${thumbPath}"`)
 
             let finalStickerPath = stickerPath
             if (isVideoMsg) {
                 let trimBuffer = fs.readFileSync(trimPath)
                 let stickerBuffer = await sticker(trimBuffer, false, PACK, AUTHOR)
                 fs.writeFileSync(stickerPath, stickerBuffer)
+                // Si aún pesa más de 200KB, bajar calidad: 2 seg, 8 fps
                 if (fs.statSync(stickerPath).size > TARGET_ANIMATED) {
-                    await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t 6 -vf "scale=${STICKER_SIZE}:${STICKER_SIZE}:force_original_aspect_ratio=decrease,pad=${STICKER_SIZE}:${STICKER_SIZE}:(ow-iw)/2:(oh-ih)/2" -r 10 -an "${trimPath}"`)
+                    await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t 2 -vf "scale=384:384:force_original_aspect_ratio=decrease,pad=384:384:(ow-iw)/2:(oh-ih)/2" -r 8 -an "${trimPath}"`)
                     trimBuffer = fs.readFileSync(trimPath)
                     stickerBuffer = await sticker(trimBuffer, false, PACK, AUTHOR)
                     fs.writeFileSync(stickerPath, stickerBuffer)
-                    duration = 6
+                    duration = 2
                 }
-                await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${duration} -vn -ac 1 -c:a libopus -b:a 48k "${audioPath}"`)
+                await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${duration} -vn -ac 1 -c:a libopus -b:a 24k "${audioPath}"`)
             } else {
                 const bars = Array.from({ length: WAVEFORM_BARS }, (_, i) => {
                     const h = 20 + Math.floor(Math.abs(Math.sin(i * 0.7)) * 80)
@@ -137,9 +132,11 @@ let handler = async (m, { conn, command }) => {
                 let waveBuffer = fs.readFileSync(wavePath)
                 let stickerBuffer = await sticker(waveBuffer, false, PACK, AUTHOR)
                 fs.writeFileSync(stickerPath, stickerBuffer)
-                await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${duration} -ac 1 -c:a libopus -b:a 48k "${audioPath}"`)
+                await runFFmpeg(`ffmpeg -y -i "${inputPath}" -t ${duration} -ac 1 -c:a libopus -b:a 24k "${audioPath}"`)
                 finalStickerPath = stickerPath
             }
+
+            const thumb = fs.existsSync(thumbPath) ? fs.readFileSync(thumbPath) : undefined
 
             const p = await prepareWAMessageMedia(
                 { sticker: { url: finalStickerPath } },
@@ -191,13 +188,17 @@ let handler = async (m, { conn, command }) => {
             stickerMsg.isAiSticker = false
             stickerMsg.isLottie = false
             stickerMsg.audioMessage = realAudioMessage
+            if (thumb) stickerMsg.thumbnail = thumb
 
-            await conn.relayMessage(m.chat, {
-                audioStickerMessage: { message: { stickerMessage: stickerMsg } },
-                messageContextInfo: { messageSecret: randomBytes(32) }
-            }, {})
+            // Usar generateWAMessageFromContent en vez de relayMessage crudo
+            // Así WhatsApp lo guarda en caché y NO pide descargar de nuevo
+            const waMsg = generateWAMessageFromContent(m.chat, {
+                audioStickerMessage: { message: { stickerMessage: stickerMsg } }
+            }, { quoted: m, messageSecret: randomBytes(32) })
 
-            for (const f of [inputPath, trimPath, stickerPath, audioPath, wavePath]) {
+            await conn.relayMessage(m.chat, waMsg.message, { messageId: waMsg.key.id })
+
+            for (const f of [inputPath, trimPath, stickerPath, audioPath, wavePath, thumbPath]) {
                 try { if (fs.existsSync(f)) fs.unlinkSync(f) } catch {}
             }
         })
