@@ -23,35 +23,36 @@ const handler = async (m, { conn, command, text }) => {
 
   if (!query && (!mime || !/audio|video/.test(mime))) {
     return conn.reply(m.chat, 
-`❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+`💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐒𝐈𝐒𝐓𝐄𝐌𝐀 ﹒ 𝐒𝐎𝐍𝐆
 ꒰ ◞⁺⊹ ．${fecha}
 
   ꒱ ׁ. ᘏ 𝗖𝗢𝗠𝗔𝗡𝗗𝗢 ׅ 𝆬 ָ֢ ෆ
-⚡ ࣪ ꕀ.song ˚. ᵎᵎ
+💜 ࣪ ꕀ.song ˚. ᵎᵎ
 > *"Detectando hasta la última canción"*
 
 .⃟𖥔 ݁. 𖦹˙— \`\`SONG - DETECTAR Y DESCARGAR\`\` 💎 —˙𖦹.꒷
 
-── *📝 DESCRIPCIÓN* ╏ ❄️
+── *📝 DESCRIPCIÓN* ╏ 💜
 🎵 ➛ Detecta qué canción es de un audio/video
 ⬇️ ➛ La descarga en MP3
 
 ── *📖 USO* ╏ ⛓️
-👻 ➛.song diles - bad bunny
-🦂 ➛.song (respondiendo a audio)
-❄️ ➛.song (respondiendo a video)
+👑 ➛.song diles - bad bunny
+⛓️ ➛.song (respondiendo a audio)
+💜 ➛.song (respondiendo a video)
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`, m)
   }
 
   try {
-    await conn.sendMessage(m.chat, { react: { text: '❄️', key: m.key } })
+    await conn.sendMessage(m.chat, { react: { text: '💜', key: m.key } })
 
     // ===== MEJORA 2 APLICADA: no duplicar ENCONTRADO + PREVIEW + DESCARGA =====
     let songDetectado = null
@@ -89,19 +90,19 @@ const handler = async (m, { conn, command, text }) => {
     if (!j.status || !j.result) throw new Error('API FAA está caída')
 
     const downloadUrl = j.result.mp3
-    const title = (j.result.title || info?.title || 'phantom-plus').replace(/[^\w\s-]/gi, '').trim()
+    const title = (j.result.title || info?.title || 'egoista-bot').replace(/[^\w\s-]/gi, '').trim()
 
     // Solo mostrar PREVIEW si viene por texto, no si viene de detectar
     if (info && !fromDetection) {
       const preview = 
-`❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+`💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐏𝐑𝐄𝐕𝐈𝐄𝐖 ﹒ SONG
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`INFO\`\` 💎 —˙𖦹.꒷
 
-── *📊 VIDEO* ╏ ❄️
+── *📊 VIDEO* ╏ 💜
 🎧 ➛ Título: *${info.title}*
 👤 ➛ Canal: *${info.author.name}*
 ⏰ ➛ Duración: *${info.timestamp}*
@@ -110,12 +111,13 @@ const handler = async (m, { conn, command, text }) => {
 
 ── *📥 ESTADO* ╏ ⛓️
 ⬇️ ➛ Enviando audio...
-👻 ➛ Espera un momento
+👑 ➛ Espera un momento
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`.trim()
       await conn.reply(m.chat, preview, m)
     }
@@ -135,14 +137,14 @@ const handler = async (m, { conn, command, text }) => {
       if (!escuchar) escuchar = `> No disponible`
 
       finalText = 
-`❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+`💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
 ⛓️ ┇ 𝐄𝐍𝐂𝐎𝐍𝐓𝐑𝐀𝐃𝐎 ﹒ SONG
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`¿QUÉ CANCIÓN ES?\`\` 🎵 —˙𖦹.꒷
 
-── *🎵 CANCIÓN* ╏ ❄️
+── *🎵 CANCIÓN* ╏ 💜
 📌 ➛ *Título:* ${songDetectado.title}
 👤 ➛ *Artista:* ${songDetectado.artist}
 💿 ➛ *Álbum:* ${songDetectado.album}
@@ -153,36 +155,38 @@ const handler = async (m, { conn, command, text }) => {
 ── *🔗 ESCUCHAR* ╏ ⛓️
 ${escuchar}
 
-── *📊 DESCARGA* ╏ ❄️
+── *📊 DESCARGA* ╏ 💜
 🎵 ➛ Título: *${title}*
 🔌 ➛ API: *FAA-BOT*
 ⚖️ ➛ Peso: *${size} MB*
 ✨ ➛ Estado: *Listo*
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`.trim()
     } else {
       finalText = 
-`❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡
+`💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑
 
-⛓️ ┇ 𝐃𝐄𝐒𝐂𝐀𝐑𝐆𝐀 ﹒ AUDIO ❄️
+⛓️ ┇ 𝐃𝐄𝐒𝐂𝐀𝐑𝐆𝐀 ﹒ AUDIO 💜
 ꒰ ◞⁺⊹ ．${fecha}
 
 .⃟𖥔 ݁. 𖦹˙— \`\`INFO\`\` 💎 —˙𖦹.꒷
 
-── *📊 DETALLES* ╏ ❄️
+── *📊 DETALLES* ╏ 💜
 🎵 ➛ Título: *${title}*
 🔌 ➛ API: *FAA-BOT*
 ⚖️ ➛ Peso: *${size} MB*
 ✨ ➛ Estado: *Listo*
 
 ━━━━━━━━━━━
-⛓️ *PHANTOM PLUS - VENTAS* ⚡
-🦂 *Contacto:* +51 927 174 369
-📸 *Ig:* @whois.yallico
+👑 *EGOÍSTA BOT - VENTAS* 💜
+⛓️ *Contacto:* +51 916 441 521
+📸 *Ig:* @whoiss_yallico
+👑 *Owner:* Whoiss_Yallico
 ━━━━━━━━━━━`.trim()
     }
 
@@ -191,7 +195,7 @@ ${escuchar}
 
   } catch (e) {
     console.log(e)
-    return conn.reply(m.chat, `❄️ 𓆩 𝗣𝗛𝗔𝗡𝗧𝗢𝗠 𝗣𝗟𝗨𝗦 𓆪 ⚡\n\n⛓️ Error: ${e.message}\n👻 No se encontró la canción\n\n━━━━━━━━━━━\n⛓️ *PHANTOM PLUS - VENTAS* ⚡\n🦂 *Contacto:* +51 927 174 369\n📸 *Ig:* @whois.yallico\n━━━━━━━━━━━`, m)
+    return conn.reply(m.chat, `💜 𓆩 𝗘𝗚𝗢𝗜́𝗦𝗧𝗔 𝗕𝗢𝗧 𓆪 👑\n\n⛓️ Error: ${e.message}\n👑 No se encontró la canción\n\n━━━━━━━━━━━\n👑 *EGOÍSTA BOT - VENTAS* 💜\n⛓️ *Contacto:* +51 916 441 521\n📸 *Ig:* @whoiss_yallico\n👑 *Owner:* Whoiss_Yallico\n━━━━━━━━━━━`, m)
   }
 }
 
