@@ -114,6 +114,6 @@ handler.tags = ['grupo']
 handler.command = /^(promote|promover|daradmin|demote|degradar|quitaradmin)$/i
 handler.group = true
 handler.admin = true
-handler.botAdmin = true
+handler.botAdmin = false
 
 export default handler
